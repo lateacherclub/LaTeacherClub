@@ -28,3 +28,10 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Project rules
+- Public catalogue reads go through `src/lib/resources.functions.ts` (publishable-key server client) so SSR loaders work without a session; admin writes use the browser client and rely on RLS `has_role(auth.uid(), 'admin')`.
+- Roles live in `public.user_roles`; a trigger makes the first account ever created the admin. Never derive admin from user metadata.
+- Canva links are normalised to `/view` with `toCanvaViewUrl` both when saving and when displaying, so edit links never reach visitors.
+- Level/skill/kind IDs are defined once in `src/lib/catalog.ts`; irregular verb data and answer checking live in `src/lib/verbs.ts` (covered by tests).
+- The original logo is served as a CDN asset and displayed unmodified (`mix-blend-multiply` only blends its white paper into the background).
