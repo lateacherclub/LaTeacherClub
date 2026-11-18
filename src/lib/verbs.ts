@@ -21,7 +21,7 @@ export const FIELD_LABELS: Record<VerbField, string> = {
   infinitive: "Infinitive",
   past: "Past Simple",
   participle: "Past Participle",
-  spanish: "Traducción",
+  spanish: "Spanish",
 };
 
 // [infinitive, past simple, past participle, Spanish] — alternatives separated by " / "

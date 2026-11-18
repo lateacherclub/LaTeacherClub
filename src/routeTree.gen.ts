@@ -12,8 +12,9 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AuthenticatedRouteRouteImport } from './routes/_authenticated/route'
 import { Route as AuthRouteImport } from './routes/auth'
-import { Route as RecursosRouteImport } from './routes/recursos'
-import { Route as VerbosRouteImport } from './routes/verbos'
+import { Route as ResourcesRouteImport } from './routes/resources'
+import { Route as VerbsRouteImport } from './routes/verbs'
+import { Route as AuthenticatedAddRouteImport } from './routes/_authenticated/add'
 import { Route as AuthenticatedAdminRouteImport } from './routes/_authenticated/admin'
 
 const IndexRoute = IndexRouteImport.update({
@@ -30,15 +31,20 @@ const AuthRoute = AuthRouteImport.update({
   path: '/auth',
   getParentRoute: () => rootRouteImport,
 } as any)
-const RecursosRoute = RecursosRouteImport.update({
-  id: '/recursos',
-  path: '/recursos',
+const ResourcesRoute = ResourcesRouteImport.update({
+  id: '/resources',
+  path: '/resources',
   getParentRoute: () => rootRouteImport,
 } as any)
-const VerbosRoute = VerbosRouteImport.update({
-  id: '/verbos',
-  path: '/verbos',
+const VerbsRoute = VerbsRouteImport.update({
+  id: '/verbs',
+  path: '/verbs',
   getParentRoute: () => rootRouteImport,
+} as any)
+const AuthenticatedAddRoute = AuthenticatedAddRouteImport.update({
+  id: '/add',
+  path: '/add',
+  getParentRoute: () => AuthenticatedRouteRoute,
 } as any)
 const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
   id: '/admin',
@@ -49,15 +55,17 @@ const AuthenticatedAdminRoute = AuthenticatedAdminRouteImport.update({
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/recursos': typeof RecursosRoute
-  '/verbos': typeof VerbosRoute
+  '/resources': typeof ResourcesRoute
+  '/verbs': typeof VerbsRoute
+  '/add': typeof AuthenticatedAddRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/auth': typeof AuthRoute
-  '/recursos': typeof RecursosRoute
-  '/verbos': typeof VerbosRoute
+  '/resources': typeof ResourcesRoute
+  '/verbs': typeof VerbsRoute
+  '/add': typeof AuthenticatedAddRoute
   '/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRoutesById {
@@ -65,22 +73,24 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/_authenticated': typeof AuthenticatedRouteRouteWithChildren
   '/auth': typeof AuthRoute
-  '/recursos': typeof RecursosRoute
-  '/verbos': typeof VerbosRoute
+  '/resources': typeof ResourcesRoute
+  '/verbs': typeof VerbsRoute
+  '/_authenticated/add': typeof AuthenticatedAddRoute
   '/_authenticated/admin': typeof AuthenticatedAdminRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/auth' | '/recursos' | '/verbos' | '/admin'
+  fullPaths: '/' | '/auth' | '/resources' | '/verbs' | '/add' | '/admin'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/auth' | '/recursos' | '/verbos' | '/admin'
+  to: '/' | '/auth' | '/resources' | '/verbs' | '/add' | '/admin'
   id:
     | '__root__'
     | '/'
     | '/_authenticated'
     | '/auth'
-    | '/recursos'
-    | '/verbos'
+    | '/resources'
+    | '/verbs'
+    | '/_authenticated/add'
     | '/_authenticated/admin'
   fileRoutesById: FileRoutesById
 }
@@ -88,8 +98,8 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AuthenticatedRouteRoute: typeof AuthenticatedRouteRouteWithChildren
   AuthRoute: typeof AuthRoute
-  RecursosRoute: typeof RecursosRoute
-  VerbosRoute: typeof VerbosRoute
+  ResourcesRoute: typeof ResourcesRoute
+  VerbsRoute: typeof VerbsRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -115,19 +125,26 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof AuthRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/recursos': {
-      id: '/recursos'
-      path: '/recursos'
-      fullPath: '/recursos'
-      preLoaderRoute: typeof RecursosRouteImport
+    '/resources': {
+      id: '/resources'
+      path: '/resources'
+      fullPath: '/resources'
+      preLoaderRoute: typeof ResourcesRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/verbos': {
-      id: '/verbos'
-      path: '/verbos'
-      fullPath: '/verbos'
-      preLoaderRoute: typeof VerbosRouteImport
+    '/verbs': {
+      id: '/verbs'
+      path: '/verbs'
+      fullPath: '/verbs'
+      preLoaderRoute: typeof VerbsRouteImport
       parentRoute: typeof rootRouteImport
+    }
+    '/_authenticated/add': {
+      id: '/_authenticated/add'
+      path: '/add'
+      fullPath: '/add'
+      preLoaderRoute: typeof AuthenticatedAddRouteImport
+      parentRoute: typeof AuthenticatedRouteRoute
     }
     '/_authenticated/admin': {
       id: '/_authenticated/admin'
@@ -140,10 +157,12 @@ declare module '@tanstack/react-router' {
 }
 
 interface AuthenticatedRouteRouteChildren {
+  AuthenticatedAddRoute: typeof AuthenticatedAddRoute
   AuthenticatedAdminRoute: typeof AuthenticatedAdminRoute
 }
 
 const AuthenticatedRouteRouteChildren: AuthenticatedRouteRouteChildren = {
+  AuthenticatedAddRoute: AuthenticatedAddRoute,
   AuthenticatedAdminRoute: AuthenticatedAdminRoute,
 }
 
@@ -154,8 +173,8 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AuthenticatedRouteRoute: AuthenticatedRouteRouteWithChildren,
   AuthRoute: AuthRoute,
-  RecursosRoute: RecursosRoute,
-  VerbosRoute: VerbosRoute,
+  ResourcesRoute: ResourcesRoute,
+  VerbsRoute: VerbsRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

@@ -17,17 +17,17 @@ import {
 } from "@/lib/verbs";
 import { cn } from "@/lib/utils";
 
-export const Route = createFileRoute("/verbos")({
+export const Route = createFileRoute("/verbs")({
   head: () => ({
     meta: [
-      { title: "Learn Your Irregulars · Verbos irregulares en inglés" },
+      { title: "Learn Your Irregulars · English irregular verbs game" },
       {
         name: "description",
         content:
-          "Practica los verbos irregulares en inglés: infinitivo, pasado, participio y traducción al español, por niveles, en modo práctica o examen.",
+          "Practise English irregular verbs: infinitive, past simple, past participle and Spanish translation, by level, in practice or exam mode.",
       },
       { property: "og:title", content: "Learn Your Irregulars · La Teacher Club" },
-      { property: "og:description", content: "Juego de verbos irregulares en inglés por niveles, con lista completa y traducción." },
+      { property: "og:description", content: "English irregular verbs game by level, with the full verb list and translations." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -70,8 +70,8 @@ function VerbsPage() {
         <div className="mt-6 inline-flex rounded-full border border-primary bg-card p-1">
           {(
             [
-              ["game", "🎯 Jugar"],
-              ["list", "📋 Lista de verbos"],
+              ["game", "🎯 Play"],
+              ["list", "📋 Verb list"],
             ] as const
           ).map(([id, label]) => (
             <button
@@ -118,8 +118,8 @@ function Game() {
           <div className="grid gap-3">
             {(
               [
-                ["practice", "🎯 Practice", "Pistas y respuesta después de cada pregunta."],
-                ["exam", "📝 Exam Mode", "Sin ayuda. Resultados al final."],
+                ["practice", "🎯 Practice", "Hints and answers after every question."],
+                ["exam", "📝 Exam Mode", "No help. Results at the end."],
               ] as const
             ).map(([id, title, text]) => (
               <button
@@ -156,7 +156,7 @@ function Game() {
               All verbs
             </button>
           </div>
-          <p className="mt-3 text-xs text-muted-foreground">{pool.length} verbos en este nivel</p>
+          <p className="mt-3 text-xs text-muted-foreground">{pool.length} verbs at this level</p>
         </Box>
         <Box tag="4 · Length" tone="bg-tag-peach">
           <div className="flex flex-wrap gap-2">
@@ -234,7 +234,7 @@ function Play({
     <div className="mx-auto max-w-3xl">
       <div className="flex items-center justify-between text-sm font-bold text-muted-foreground">
         <span>
-          Pregunta {index + 1} / {questions.length}
+          Question {index + 1} / {questions.length}
         </span>
         {mode === "practice" && (
           <span>
@@ -242,7 +242,7 @@ function Play({
           </span>
         )}
         <button onClick={onExit} className="underline underline-offset-4 hover:text-primary">
-          Salir
+          Quit
         </button>
       </div>
       <Progress value={(answers.length / questions.length) * 100} className="mt-2 h-2 bg-secondary" />
@@ -284,24 +284,24 @@ function Play({
             <p className="font-semibold">
               {checked.correct ? "Well done! " : "Not quite. "}
               <span className="font-normal">
-                Respuesta: <strong>{expected}</strong>
+                Answer: <strong>{expected}</strong>
               </span>
             </p>
           </div>
         )}
         {hint && !checked && (
           <p className="border-t border-primary/20 px-5 py-3 text-sm text-muted-foreground">
-            Pista: <span className="font-mono text-base font-bold tracking-widest text-foreground">{hintFor(expected)}</span>
+            Hint: <span className="font-mono text-base font-bold tracking-widest text-foreground">{hintFor(expected)}</span>
           </p>
         )}
         <div className="flex flex-wrap justify-end gap-3 border-t border-primary/20 p-4">
           {mode === "practice" && !checked && (
             <Button type="button" variant="outline" onClick={() => setHint(true)}>
-              <Lightbulb /> Pista
+              <Lightbulb /> Hint
             </Button>
           )}
           <Button type="submit" variant="popPrimary">
-            {checked ? (answers.length === questions.length ? "Ver resultados" : "Siguiente →") : "Comprobar"}
+            {checked ? (answers.length === questions.length ? "See results" : "Next →") : "Check"}
           </Button>
         </div>
       </form>
@@ -325,16 +325,16 @@ function Results({ answers, onExit, onRestart }: { answers: Answer[]; onExit: ()
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <Button variant="popPrimary" onClick={onRestart}>
-            <RotateCcw /> Otra vez
+            <RotateCcw /> Play again
           </Button>
           <Button variant="popCard" onClick={onExit}>
-            Cambiar opciones
+            Change options
           </Button>
         </div>
       </div>
       {wrong.length > 0 && (
         <div className="mt-8 overflow-hidden rounded-3xl border border-primary/40 bg-card text-left">
-          <p className="border-b border-primary/20 px-5 py-3 font-serif text-lg font-bold">Para repasar</p>
+          <p className="border-b border-primary/20 px-5 py-3 font-serif text-lg font-bold">To review</p>
           <ul>
             {wrong.map((a, i) => (
               <li key={i} className="flex flex-wrap items-baseline gap-x-3 border-b border-primary/10 px-5 py-3 last:border-0">
@@ -367,7 +367,7 @@ function VerbList() {
     <div>
       <div className="flex flex-wrap items-center gap-2">
         <button onClick={() => setLevel("all")} className={cn(pill, level === "all" && pillOn)}>
-          Todos ({VERBS.length})
+          All ({VERBS.length})
         </button>
         {VERB_LEVELS.map((l) => (
           <button key={l.id} onClick={() => setLevel(l.id)} className={cn(pill, level === l.id && pillOn)}>
@@ -380,7 +380,7 @@ function VerbList() {
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          placeholder="Buscar verbo o traducción…"
+          placeholder="Search a verb or translation…"
           className="h-11 rounded-full bg-card pl-10"
         />
       </label>
@@ -393,7 +393,7 @@ function VerbList() {
                   {FIELD_LABELS[f]}
                 </th>
               ))}
-              <th className="px-4 py-3 font-serif font-semibold">Nivel</th>
+              <th className="px-4 py-3 font-serif font-semibold">Level</th>
             </tr>
           </thead>
           <tbody>
@@ -410,7 +410,7 @@ function VerbList() {
             ))}
           </tbody>
         </table>
-        {rows.length === 0 && <p className="p-6 text-center text-muted-foreground">No hay verbos con esa búsqueda.</p>}
+        {rows.length === 0 && <p className="p-6 text-center text-muted-foreground">No verbs match your search.</p>}
       </div>
     </div>
   );

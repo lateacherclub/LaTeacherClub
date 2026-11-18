@@ -20,31 +20,31 @@ export type Level = {
 };
 
 export const LEVELS: Level[] = [
-  { id: "starters", name: "Starters", short: "Starters", cefr: "Pre-A1", group: "yle", blurb: "Primeros pasos con vocabulario, colores, números y rutinas.", tag: "bg-tag-blue" },
-  { id: "movers", name: "Movers", short: "Movers", cefr: "A1", group: "yle", blurb: "Frases sencillas, historias cortas y comunicación básica.", tag: "bg-tag-pink" },
-  { id: "flyers", name: "Flyers", short: "Flyers", cefr: "A2", group: "yle", blurb: "Más autonomía: textos, descripciones y conversaciones.", tag: "bg-tag-sage" },
-  { id: "ket", name: "A2 Key", short: "KET", cefr: "A2", group: "suite", blurb: "Inglés del día a día en situaciones cotidianas.", tag: "bg-tag-peach" },
-  { id: "pet", name: "B1 Preliminary", short: "PET", cefr: "B1", group: "suite", blurb: "Comunicación práctica en viajes, estudios y trabajo.", tag: "bg-tag-blue" },
-  { id: "fce", name: "B2 First", short: "FCE", cefr: "B2", group: "suite", blurb: "Inglés independiente para estudiar y trabajar.", tag: "bg-tag-pink" },
-  { id: "cae", name: "C1 Advanced", short: "CAE", cefr: "C1", group: "suite", blurb: "Dominio avanzado para entornos académicos y profesionales.", tag: "bg-tag-sage" },
-  { id: "cpe", name: "C2 Proficiency", short: "CPE", cefr: "C2", group: "suite", blurb: "Nivel de maestría, cercano al de un hablante nativo.", tag: "bg-tag-peach" },
+  { id: "starters", name: "Starters", short: "Starters", cefr: "Pre-A1", group: "yle", blurb: "First steps: vocabulary, colours, numbers and routines.", tag: "bg-tag-blue" },
+  { id: "movers", name: "Movers", short: "Movers", cefr: "A1", group: "yle", blurb: "Simple sentences, short stories and basic communication.", tag: "bg-tag-pink" },
+  { id: "flyers", name: "Flyers", short: "Flyers", cefr: "A2", group: "yle", blurb: "More independence: texts, descriptions and conversations.", tag: "bg-tag-sage" },
+  { id: "ket", name: "A2 Key", short: "KET", cefr: "A2", group: "suite", blurb: "Everyday English for everyday situations.", tag: "bg-tag-peach" },
+  { id: "pet", name: "B1 Preliminary", short: "PET", cefr: "B1", group: "suite", blurb: "Practical English for travel, study and work.", tag: "bg-tag-blue" },
+  { id: "fce", name: "B2 First", short: "FCE", cefr: "B2", group: "suite", blurb: "Independent English for study and work.", tag: "bg-tag-pink" },
+  { id: "cae", name: "C1 Advanced", short: "CAE", cefr: "C1", group: "suite", blurb: "Advanced English for academic and professional life.", tag: "bg-tag-sage" },
+  { id: "cpe", name: "C2 Proficiency", short: "CPE", cefr: "C2", group: "suite", blurb: "Mastery level, close to a native speaker.", tag: "bg-tag-peach" },
 ];
 
 export type Skill = { id: SkillId; name: string; hint: string };
 
 export const SKILLS: Skill[] = [
-  { id: "reading", name: "Reading", hint: "Comprensión lectora" },
-  { id: "writing", name: "Writing", hint: "Expresión escrita" },
-  { id: "listening", name: "Listening", hint: "Comprensión auditiva" },
-  { id: "speaking", name: "Speaking", hint: "Expresión oral" },
-  { id: "grammar-vocabulary", name: "Grammar & Vocabulary", hint: "Gramática y vocabulario" },
-  { id: "games-warmers", name: "Games & Warmers", hint: "Juegos y actividades de calentamiento" },
+  { id: "reading", name: "Reading", hint: "Understanding texts" },
+  { id: "writing", name: "Writing", hint: "Written production" },
+  { id: "listening", name: "Listening", hint: "Understanding audio" },
+  { id: "speaking", name: "Speaking", hint: "Spoken production" },
+  { id: "grammar-vocabulary", name: "Grammar & Vocabulary", hint: "Language in use" },
+  { id: "games-warmers", name: "Games & Warmers", hint: "Fun starters and fillers" },
 ];
 
 export const RESOURCE_KINDS = [
   { id: "canva", name: "Canva" },
   { id: "drive", name: "Google Drive" },
-  { id: "other", name: "Otro enlace" },
+  { id: "other", name: "Other link" },
 ] as const;
 export type ResourceKind = (typeof RESOURCE_KINDS)[number]["id"];
 
@@ -100,7 +100,10 @@ export function toCanvaEmbedUrl(raw: string): string | null {
   return `${view}?embed`;
 }
 
-/** The link shown to teachers: Canva links are always forced to read-only view. */
-export function publicUrl(raw: string, kind: string) {
-  return kind === "canva" ? toCanvaViewUrl(raw) : raw.trim();
+/**
+ * The link shown to visitors. Canva links are forced to read-only view, unless the admin
+ * marked the resource as a class link that students should work in (kept exactly as pasted).
+ */
+export function publicUrl(raw: string, kind: string, keepOriginal = false) {
+  return kind === "canva" && !keepOriginal ? toCanvaViewUrl(raw) : raw.trim();
 }

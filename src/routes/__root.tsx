@@ -85,11 +85,11 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
     meta: [
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "La Teacher Club · Recursos para profes de inglés" },
-      { name: "description", content: "Recursos de inglés por niveles Cambridge y destrezas: Canva, Drive y práctica de verbos irregulares." },
+      { title: "La Teacher Club · Resources for English teachers" },
+      { name: "description", content: "English teaching resources by Cambridge level and skill: Canva, Drive and irregular verbs practice." },
       { name: "author", content: "La Teacher Club" },
-      { property: "og:title", content: "La Teacher Club · Recursos para profes de inglés" },
-      { property: "og:description", content: "Recursos de inglés por niveles Cambridge y destrezas: Canva, Drive y práctica de verbos irregulares." },
+      { property: "og:title", content: "La Teacher Club · Resources for English teachers" },
+      { property: "og:description", content: "English teaching resources by Cambridge level and skill: Canva, Drive and irregular verbs practice." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -115,7 +115,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
 
 function RootShell({ children }: { children: ReactNode }) {
   return (
-    <html lang="es">
+    <html lang="en">
       <head>
         <HeadContent />
       </head>

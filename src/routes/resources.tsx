@@ -1,7 +1,8 @@
 import { useMemo } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { FolderOpen, Search } from "lucide-react";
+import { FolderOpen, Plus, Search } from "lucide-react";
+import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ResourceCard } from "@/components/ResourceCard";
@@ -9,12 +10,12 @@ import { LEVELS, MAIN_DRIVE_URL, SKILLS, levelById, skillById } from "@/lib/cata
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 
-type Search = { nivel?: string | undefined; destreza?: string | undefined; q?: string | undefined };
+type Search = { level?: string | undefined; skill?: string | undefined; q?: string | undefined };
 
-export const Route = createFileRoute("/recursos")({
+export const Route = createFileRoute("/resources")({
   validateSearch: (s: Record<string, unknown>): Search => ({
-    nivel: typeof s["nivel"] === "string" && levelById(s["nivel"]) ? s["nivel"] : undefined,
-    destreza: typeof s["destreza"] === "string" && skillById(s["destreza"]) ? s["destreza"] : undefined,
+    level: typeof s["level"] === "string" && levelById(s["level"]) ? s["level"] : undefined,
+    skill: typeof s["skill"] === "string" && skillById(s["skill"]) ? s["skill"] : undefined,
     q: typeof s["q"] === "string" && s["q"] ? s["q"] : undefined,
   }),
   loader: ({ context }) =>
@@ -24,27 +25,28 @@ export const Route = createFileRoute("/recursos")({
     ]),
   head: () => ({
     meta: [
-      { title: "Catálogo de recursos · La Teacher Club" },
+      { title: "Resource catalogue · La Teacher Club" },
       {
         name: "description",
-        content: "Filtra recursos de inglés por nivel Cambridge y destreza. Abre presentaciones de Canva en solo lectura y descarga su código QR.",
+        content: "Filter English teaching resources by Cambridge level and skill. Open Canva presentations and download their QR codes.",
       },
-      { property: "og:title", content: "Catálogo de recursos · La Teacher Club" },
-      { property: "og:description", content: "Recursos de inglés por nivel Cambridge y destreza, con Canva en solo lectura y códigos QR." },
+      { property: "og:title", content: "Resource catalogue · La Teacher Club" },
+      { property: "og:description", content: "English teaching resources by Cambridge level and skill, with Canva links and QR codes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: Recursos,
+  component: ResourcesPage,
 });
 
 const chip =
   "rounded-full border border-primary/50 px-3.5 py-1.5 text-sm font-bold transition-colors hover:bg-accent";
 const chipActive = "border-primary bg-primary text-primary-foreground hover:bg-primary";
 
-function Recursos() {
-  const { nivel, destreza, q } = Route.useSearch();
-  const navigate = useNavigate({ from: "/recursos" });
+function ResourcesPage() {
+  const { level, skill, q } = Route.useSearch();
+  const navigate = useNavigate({ from: "/resources" });
+  const { isAdmin } = useAuth();
   const { data: resources } = useSuspenseQuery(resourcesQuery);
   const { data: folders } = useSuspenseQuery(levelFoldersQuery);
 
@@ -52,54 +54,63 @@ function Recursos() {
     const needle = (q ?? "").toLowerCase().trim();
     return resources.filter(
       (r) =>
-        (!nivel || r.level === nivel) &&
-        (!destreza || r.skill === destreza) &&
+        (!level || r.level === level) &&
+        (!skill || r.skill === skill) &&
         (!needle || `${r.title} ${r.description}`.toLowerCase().includes(needle)),
     );
-  }, [resources, nivel, destreza, q]);
+  }, [resources, level, skill, q]);
 
-  const level = nivel ? levelById(nivel) : undefined;
-  const levelFolder = nivel ? folders.find((f) => f.level === nivel)?.drive_url : undefined;
+  const levelInfo = level ? levelById(level) : undefined;
+  const levelFolder = level ? folders.find((f) => f.level === level)?.drive_url : undefined;
   const driveHref = levelFolder || MAIN_DRIVE_URL;
 
   return (
     <div className="mx-auto max-w-6xl px-5 py-12">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="font-serif italic text-muted-foreground">Catálogo</p>
+          <p className="font-serif italic text-muted-foreground">Catalogue</p>
           <h1 className="text-4xl font-bold text-foreground sm:text-5xl">
-            {level ? `${level.name} · ${level.cefr}` : "Todos los recursos"}
+            {levelInfo ? `${levelInfo.name} · ${levelInfo.cefr}` : "All resources"}
           </h1>
         </div>
-        <Button asChild variant="popPrimary">
-          <a href={driveHref} target="_blank" rel="noreferrer">
-            <FolderOpen /> {levelFolder ? `Carpeta de Drive · ${level?.name}` : "Google Drive principal"}
-          </a>
-        </Button>
+        <div className="flex flex-wrap gap-3">
+          {isAdmin && (
+            <Button asChild variant="popCard">
+              <Link to="/add">
+                <Plus /> Add link
+              </Link>
+            </Button>
+          )}
+          <Button asChild variant="popPrimary">
+            <a href={driveHref} target="_blank" rel="noreferrer">
+              <FolderOpen /> {levelFolder ? `${levelInfo?.name} Drive folder` : "Main Google Drive"}
+            </a>
+          </Button>
+        </div>
       </div>
 
       <div className="mt-8 space-y-5 rounded-3xl border border-primary/30 bg-card p-5">
         <div>
-          <p className="mb-2 font-serif text-xs uppercase tracking-wider text-muted-foreground">Nivel</p>
+          <p className="mb-2 font-serif text-xs uppercase tracking-wider text-muted-foreground">Level</p>
           <div className="flex flex-wrap gap-2">
-            <Link to="." search={(p) => ({ ...p, nivel: undefined })} className={cn(chip, !nivel && chipActive)}>
-              Todos
+            <Link to="." search={(p) => ({ ...p, level: undefined })} className={cn(chip, !level && chipActive)}>
+              All
             </Link>
             {LEVELS.map((l) => (
-              <Link key={l.id} to="." search={(p) => ({ ...p, nivel: l.id })} className={cn(chip, nivel === l.id && chipActive)}>
+              <Link key={l.id} to="." search={(p) => ({ ...p, level: l.id })} className={cn(chip, level === l.id && chipActive)}>
                 {l.name} <span className="font-normal opacity-70">{l.cefr}</span>
               </Link>
             ))}
           </div>
         </div>
         <div>
-          <p className="mb-2 font-serif text-xs uppercase tracking-wider text-muted-foreground">Destreza</p>
+          <p className="mb-2 font-serif text-xs uppercase tracking-wider text-muted-foreground">Skill</p>
           <div className="flex flex-wrap gap-2">
-            <Link to="." search={(p) => ({ ...p, destreza: undefined })} className={cn(chip, !destreza && chipActive)}>
-              Todas
+            <Link to="." search={(p) => ({ ...p, skill: undefined })} className={cn(chip, !skill && chipActive)}>
+              All
             </Link>
             {SKILLS.map((s) => (
-              <Link key={s.id} to="." search={(p) => ({ ...p, destreza: s.id })} className={cn(chip, destreza === s.id && chipActive)}>
+              <Link key={s.id} to="." search={(p) => ({ ...p, skill: s.id })} className={cn(chip, skill === s.id && chipActive)}>
                 {s.name}
               </Link>
             ))}
@@ -109,7 +120,7 @@ function Recursos() {
           <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
           <Input
             defaultValue={q ?? ""}
-            placeholder="Buscar por título o descripción…"
+            placeholder="Search by title or description…"
             className="h-11 rounded-full bg-background pl-10"
             onChange={(e) => navigate({ search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })}
           />
@@ -117,14 +128,14 @@ function Recursos() {
       </div>
 
       <p className="mt-6 text-sm text-muted-foreground">
-        {filtered.length} {filtered.length === 1 ? "recurso" : "recursos"}
+        {filtered.length} {filtered.length === 1 ? "resource" : "resources"}
       </p>
 
       {filtered.length === 0 ? (
         <div className="mt-4 rounded-3xl border border-dashed border-primary/40 p-10 text-center">
-          <h2 className="text-2xl font-bold text-foreground">Aún no hay recursos aquí</h2>
+          <h2 className="text-2xl font-bold text-foreground">No resources here yet</h2>
           <p className="mx-auto mt-2 max-w-md text-muted-foreground">
-            Prueba con otro nivel o destreza, o entra en la carpeta de Google Drive para ver todos los archivos.
+            Try another level or skill, or open the Google Drive folder to see all the files.
           </p>
         </div>
       ) : (

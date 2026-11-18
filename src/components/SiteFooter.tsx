@@ -21,7 +21,7 @@ export function SiteFooter() {
         <div className="mt-4 flex items-center gap-3 text-sm text-muted-foreground">
           <Logo className="h-9 w-9" />
           <span>
-            Creado por <strong className="text-foreground">La Teacher Club</strong> · English Teachers Collective
+            Created by <strong className="text-foreground">La Teacher Club</strong> · English Teachers Collective
           </span>
         </div>
       </div>

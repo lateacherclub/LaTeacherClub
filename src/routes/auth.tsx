@@ -12,10 +12,10 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Acceso administradora · La Teacher Club" },
-      { name: "description", content: "Acceso privado para gestionar el catálogo de recursos de La Teacher Club." },
-      { property: "og:title", content: "Acceso administradora · La Teacher Club" },
-      { property: "og:description", content: "Acceso privado para gestionar el catálogo de recursos." },
+      { title: "Admin sign in · La Teacher Club" },
+      { name: "description", content: "Private sign in to manage the La Teacher Club resource catalogue." },
+      { property: "og:title", content: "Admin sign in · La Teacher Club" },
+      { property: "og:description", content: "Private sign in to manage the resource catalogue." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
       { name: "robots", content: "noindex" },
@@ -59,7 +59,7 @@ function AuthPage() {
         setSent(true);
       }
     } catch (err) {
-      toast.error(err instanceof Error ? err.message : "No se pudo completar el acceso");
+      toast.error(err instanceof Error ? err.message : "Could not sign in");
     } finally {
       setBusy(false);
     }
@@ -68,7 +68,7 @@ function AuthPage() {
   async function oauth(provider: "google" | "lovable") {
     const result = await lovable.auth.signInWithOAuth(provider, { redirect_uri: window.location.origin + "/auth" });
     if (result.error) {
-      toast.error("No se pudo iniciar sesión");
+      toast.error("Could not sign in");
       return;
     }
     if (result.redirected) return;
@@ -79,13 +79,13 @@ function AuthPage() {
     <div className="mx-auto max-w-md px-5 py-14">
       <div className="rounded-3xl border border-primary bg-card p-8 shadow-soft">
         <Logo className="mx-auto h-24 w-24" />
-        <h1 className="mt-4 text-center text-3xl font-bold">{mode === "signin" ? "Acceso administradora" : "Crear cuenta"}</h1>
+        <h1 className="mt-4 text-center text-3xl font-bold">{mode === "signin" ? "Admin sign in" : "Create account"}</h1>
         <p className="mt-1 text-center text-sm text-muted-foreground">
-          Solo para gestionar el catálogo. Los profes no necesitan cuenta para consultar los recursos.
+          Only needed to manage the catalogue. Teachers don&apos;t need an account to browse resources.
         </p>
         {sent ? (
           <p className="mt-6 rounded-2xl bg-tag-sage/60 p-4 text-center text-sm">
-            Te hemos enviado un email a <strong>{email}</strong>. Ábrelo para confirmar tu cuenta y vuelve a entrar.
+            We&apos;ve sent an email to <strong>{email}</strong>. Open it to confirm your account, then sign in.
           </p>
         ) : (
           <>
@@ -103,7 +103,7 @@ function AuthPage() {
               </Button>
             </div>
             <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-wider text-muted-foreground">
-              <span className="h-px flex-1 bg-border" /> o con email <span className="h-px flex-1 bg-border" />
+              <span className="h-px flex-1 bg-border" /> or with email <span className="h-px flex-1 bg-border" />
             </div>
             <form onSubmit={submit} className="grid gap-4">
               <div className="grid gap-1.5">
@@ -111,7 +111,7 @@ function AuthPage() {
                 <Input id="email" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} className="h-11 rounded-xl" />
               </div>
               <div className="grid gap-1.5">
-                <Label htmlFor="password">Contraseña</Label>
+                <Label htmlFor="password">Password</Label>
                 <Input
                   id="password"
                   type="password"
@@ -123,7 +123,7 @@ function AuthPage() {
                 />
               </div>
               <Button type="submit" variant="popPrimary" size="lg" disabled={busy}>
-                {mode === "signin" ? "Entrar" : "Crear cuenta"}
+                {mode === "signin" ? "Sign in" : "Create account"}
               </Button>
             </form>
             <button
@@ -131,7 +131,7 @@ function AuthPage() {
               onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
               className="mt-4 w-full text-center text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
             >
-              {mode === "signin" ? "¿Aún no tienes cuenta? Créala" : "¿Ya tienes cuenta? Entra"}
+              {mode === "signin" ? "No account yet? Create one" : "Already have an account? Sign in"}
             </button>
           </>
         )}

@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, Eye, FolderOpen, Link2, Presentation } from "lucide-react";
+import { ExternalLink, Eye, FolderOpen, Link2, Presentation, Users } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { QrDialog } from "./QrDialog";
@@ -7,9 +7,9 @@ import { levelById, publicUrl, skillById, toCanvaEmbedUrl } from "@/lib/catalog"
 import type { ResourceRow } from "@/lib/queries";
 
 const KIND_META = {
-  canva: { label: "Canva · solo lectura", Icon: Presentation },
+  canva: { label: "Canva · view only", Icon: Presentation },
   drive: { label: "Google Drive", Icon: FolderOpen },
-  other: { label: "Enlace", Icon: Link2 },
+  other: { label: "Link", Icon: Link2 },
 } as const;
 
 export function ResourceCard({ resource, actions }: { resource: ResourceRow; actions?: React.ReactNode }) {
@@ -17,9 +17,10 @@ export function ResourceCard({ resource, actions }: { resource: ResourceRow; act
   const level = levelById(resource.level);
   const skill = skillById(resource.skill);
   const kind = (resource.kind in KIND_META ? resource.kind : "other") as keyof typeof KIND_META;
-  const meta = KIND_META[kind];
-  const url = publicUrl(resource.url, resource.kind);
-  const embed = kind === "canva" ? toCanvaEmbedUrl(resource.url) : null;
+  const live = kind === "canva" && resource.keep_original_link;
+  const meta = live ? { label: "Canva · class link", Icon: Users } : KIND_META[kind];
+  const url = publicUrl(resource.url, resource.kind, resource.keep_original_link);
+  const embed = kind === "canva" && !live ? toCanvaEmbedUrl(resource.url) : null;
 
   return (
     <article className="flex flex-col rounded-3xl border border-primary/30 bg-card p-5 shadow-soft">
@@ -41,15 +42,15 @@ export function ResourceCard({ resource, actions }: { resource: ResourceRow; act
       <div className="mt-auto flex flex-wrap gap-2 pt-4">
         <Button asChild size="sm" variant="popPrimary">
           <a href={url} target="_blank" rel="noreferrer">
-            <ExternalLink /> {kind === "canva" ? "Abrir presentación" : "Abrir"}
+            <ExternalLink /> {kind === "canva" ? "Open presentation" : "Open"}
           </a>
         </Button>
         {embed && (
           <Button size="sm" variant="outline" onClick={() => setPreview(true)}>
-            <Eye /> Ver aquí
+            <Eye /> Preview
           </Button>
         )}
-        <QrDialog url={url} title={resource.title} />
+        <QrDialog url={url} title={resource.title} qrPath={resource.qr_image_url} />
         {actions}
       </div>
       {embed && (
@@ -57,7 +58,7 @@ export function ResourceCard({ resource, actions }: { resource: ResourceRow; act
           <DialogContent className="max-w-5xl bg-card">
             <DialogHeader>
               <DialogTitle className="font-serif text-xl">{resource.title}</DialogTitle>
-              <DialogDescription>Vista de solo lectura: la plantilla original no se puede modificar.</DialogDescription>
+              <DialogDescription>View-only preview: the original template cannot be changed.</DialogDescription>
             </DialogHeader>
             <div className="relative aspect-video w-full overflow-hidden rounded-xl border border-border bg-muted">
               {preview && (

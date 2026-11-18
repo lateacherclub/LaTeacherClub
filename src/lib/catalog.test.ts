@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { detectKind, toCanvaEmbedUrl, toCanvaViewUrl } from "./catalog";
+import { detectKind, publicUrl, toCanvaEmbedUrl, toCanvaViewUrl } from "./catalog";
 
 describe("Canva links always open read-only", () => {
   it("turns an edit link into the view link", () => {
@@ -30,5 +30,11 @@ describe("Canva links always open read-only", () => {
     expect(detectKind("https://www.canva.com/design/DAF/edit")).toBe("canva");
     expect(detectKind("https://drive.google.com/drive/folders/abc")).toBe("drive");
     expect(detectKind("https://example.com")).toBe("other");
+  });
+
+  it("forces Canva to view-only by default but keeps class links exactly as pasted", () => {
+    const edit = "https://www.canva.com/design/DAF123abc/Tok/edit";
+    expect(publicUrl(edit, "canva")).toBe("https://www.canva.com/design/DAF123abc/Tok/view");
+    expect(publicUrl(edit, "canva", true)).toBe(edit);
   });
 });
