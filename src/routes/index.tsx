@@ -4,6 +4,7 @@ import { SKILL_ICONS } from "@/lib/skill-icons";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { IconRow } from "@/components/SiteFooter";
+import verbsLogo from "@/assets/learn-your-irregulars-logo.png.asset.json";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, type Level } from "@/lib/catalog";
 
 export const Route = createFileRoute("/")({
@@ -142,7 +143,14 @@ function Index() {
 
       {/* Irregular verbs */}
       <section className="mx-auto max-w-6xl px-5 py-12">
-        <div className="rounded-[2rem] bg-primary p-8 text-center text-primary-foreground sm:p-12">
+        <div className="rounded-[2rem] bg-navy p-8 text-center text-navy-foreground sm:p-12">
+          <div className="mx-auto mb-5 h-32 w-32 overflow-hidden rounded-full bg-background ring-4 ring-navy-foreground/20 sm:h-36 sm:w-36">
+            <img
+              src={verbsLogo.url}
+              alt="Learn Your Irregulars by La Teacher Club"
+              className="h-full w-full scale-110 object-contain"
+            />
+          </div>
           <p className="font-serif italic opacity-80">English irregular verbs game</p>
           <h2 className="mt-1 text-4xl font-bold sm:text-5xl">Learn Your Irregulars</h2>
           <p className="mx-auto mt-3 max-w-xl opacity-85">
