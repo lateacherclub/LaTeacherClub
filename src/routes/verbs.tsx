@@ -16,6 +16,7 @@ import {
   type VerbLevel,
 } from "@/lib/verbs";
 import { cn } from "@/lib/utils";
+import verbsLogo from "@/assets/learn-your-irregulars-logo.png.asset.json";
 
 export const Route = createFileRoute("/verbs")({
   head: () => ({
@@ -62,6 +63,11 @@ function VerbsPage() {
   return (
     <div className="mx-auto max-w-5xl px-5 py-12">
       <div className="text-center">
+        <img
+          src={verbsLogo.url}
+          alt="Learn Your Irregulars by La Teacher Club"
+          className="mx-auto mb-4 h-36 w-36 rounded-full object-contain mix-blend-multiply [mask-image:radial-gradient(circle,#000_68%,transparent_72%)]"
+        />
         <p className="font-serif italic text-muted-foreground">English irregular verbs game</p>
         <h1 className="text-5xl font-bold text-foreground sm:text-6xl">Learn Your Irregulars</h1>
         <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
