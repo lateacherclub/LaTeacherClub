@@ -40,8 +40,10 @@ export type Database = {
           keep_original_link: boolean
           kind: string
           level: string
+          levels: string[]
           qr_image_url: string | null
           skill: string
+          skills: string[]
           title: string
           url: string
         }
@@ -51,9 +53,11 @@ export type Database = {
           id?: string
           keep_original_link?: boolean
           kind?: string
-          level: string
+          level?: string
+          levels?: string[]
           qr_image_url?: string | null
-          skill: string
+          skill?: string
+          skills?: string[]
           title: string
           url: string
         }
@@ -64,8 +68,10 @@ export type Database = {
           keep_original_link?: boolean
           kind?: string
           level?: string
+          levels?: string[]
           qr_image_url?: string | null
           skill?: string
+          skills?: string[]
           title?: string
           url?: string
         }

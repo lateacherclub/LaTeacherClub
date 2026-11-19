@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { useQueryClient } from "@tanstack/react-query";
-import { ClipboardPaste, ImageUp, Plus, X } from "lucide-react";
+import { ClipboardPaste, ImageUp, Plus, Save, X } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -8,28 +8,38 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { supabase } from "@/integrations/supabase/client";
 import { LEVELS, SKILLS, detectKind, publicUrl } from "@/lib/catalog";
-import { resourcesQuery } from "@/lib/queries";
-import { decodeQrImage, uploadQrImage } from "@/lib/qr-upload";
+import { resourcesQuery, type ResourceRow } from "@/lib/queries";
+import { cn } from "@/lib/utils";
+import { QR_BUCKET, decodeQrImage, uploadQrImage } from "@/lib/qr-upload";
 
 const schema = z.object({
   title: z.string().trim().min(2, "Write a title").max(150),
   url: z.string().trim().url("Paste a valid link (or upload a QR code that contains one)").max(1000),
-  level: z.string().min(1, "Choose a level"),
-  skill: z.string().min(1, "Choose a skill"),
+  levels: z.array(z.string()).min(1, "Choose at least one level"),
+  skills: z.array(z.string()).min(1, "Choose at least one skill"),
   description: z.string().trim().max(600),
 });
 
-export function AddLinkForm({ onAdded }: { onAdded?: () => void }) {
+const chip = "rounded-full border border-primary/50 px-3 py-1.5 text-sm font-bold transition-colors hover:bg-accent";
+const chipOn = "border-primary bg-primary text-primary-foreground hover:bg-primary";
+
+function toggle(list: string[], id: string) {
+  return list.includes(id) ? list.filter((x) => x !== id) : [...list, id];
+}
+
+export function AddLinkForm({ onAdded, resource }: { onAdded?: () => void; resource?: ResourceRow }) {
   const queryClient = useQueryClient();
-  const [title, setTitle] = useState("");
-  const [url, setUrl] = useState("");
-  const [level, setLevel] = useState("");
-  const [skill, setSkill] = useState("");
-  const [description, setDescription] = useState("");
-  const [classLink, setClassLink] = useState(false);
+  const editing = !!resource;
+  const [title, setTitle] = useState(resource?.title ?? "");
+  const [url, setUrl] = useState(resource?.url ?? "");
+  const [levels, setLevels] = useState<string[]>(resource?.levels ?? []);
+  const [skills, setSkills] = useState<string[]>(resource?.skills ?? []);
+  const [description, setDescription] = useState(resource?.description ?? "");
+  const [classLink, setClassLink] = useState(resource?.keep_original_link ?? false);
+  const [existingQr, setExistingQr] = useState<string | null>(resource?.qr_image_url ?? null);
+  const [existingQrUrl, setExistingQrUrl] = useState<string | null>(null);
   const [qrFile, setQrFile] = useState<File | null>(null);
   const [qrPreview, setQrPreview] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -38,6 +48,11 @@ export function AddLinkForm({ onAdded }: { onAdded?: () => void }) {
   const kind = url ? detectKind(url) : "other";
   const isCanva = kind === "canva";
   const finalUrl = url ? publicUrl(url, kind, classLink) : "";
+
+  useEffect(() => {
+    if (!existingQr) return setExistingQrUrl(null);
+    void supabase.storage.from(QR_BUCKET).createSignedUrl(existingQr, 600).then(({ data }) => setExistingQrUrl(data?.signedUrl ?? null));
+  }, [existingQr]);
 
   useEffect(() => {
     return () => {
@@ -97,23 +112,36 @@ export function AddLinkForm({ onAdded }: { onAdded?: () => void }) {
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = schema.safeParse({ title, url, level, skill, description });
+    const parsed = schema.safeParse({ title, url, levels, skills, description });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Check the form");
       return;
     }
     setBusy(true);
     try {
-      const qrPath = qrFile ? await uploadQrImage(qrFile) : null;
+      const qrPath = qrFile ? await uploadQrImage(qrFile) : existingQr;
       const k = detectKind(parsed.data.url);
       const keep = k === "canva" && classLink;
-      const { error } = await supabase.from("resources").insert({
+      const row = {
         ...parsed.data,
+        level: parsed.data.levels[0]!,
+        skill: parsed.data.skills[0]!,
         kind: k,
         url: publicUrl(parsed.data.url, k, keep),
         keep_original_link: keep,
         qr_image_url: qrPath,
-      });
+      };
+      if (resource) {
+        const { error } = await supabase.from("resources").update(row).eq("id", resource.id);
+        if (error) throw error;
+        const old = resource.qr_image_url;
+        if (old && old !== qrPath) await supabase.storage.from(QR_BUCKET).remove([old]);
+        toast.success("Changes saved");
+        queryClient.invalidateQueries({ queryKey: resourcesQuery.queryKey });
+        onAdded?.();
+        return;
+      }
+      const { error } = await supabase.from("resources").insert(row);
       if (error) throw error;
       toast.success("Link added to the catalogue");
       setTitle("");
@@ -180,7 +208,18 @@ export function AddLinkForm({ onAdded }: { onAdded?: () => void }) {
 
       <div className="grid gap-1.5">
         <Label>QR code (optional)</Label>
-        {qrPreview ? (
+        {!qrPreview && existingQr ? (
+          <div className="flex items-center gap-4 rounded-2xl border border-primary/30 bg-background p-3">
+            {existingQrUrl && <img src={existingQrUrl} alt="Current QR code" className="h-24 w-24 rounded-lg border border-border object-contain" />}
+            <div className="text-sm">
+              <p className="font-bold">Current QR code</p>
+              <p className="text-muted-foreground">Remove it to upload a new one, or to use an automatic one.</p>
+            </div>
+            <Button type="button" variant="ghost" size="icon" className="ml-auto" onClick={() => setExistingQr(null)} aria-label="Remove QR code">
+              <X />
+            </Button>
+          </div>
+        ) : qrPreview ? (
           <div className="flex items-center gap-4 rounded-2xl border border-primary/30 bg-background p-3">
             <img src={qrPreview} alt="Uploaded QR code" className="h-24 w-24 rounded-lg border border-border object-contain" />
             <div className="text-sm">
@@ -222,36 +261,30 @@ export function AddLinkForm({ onAdded }: { onAdded?: () => void }) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div className="grid gap-1.5">
-          <Label>Level</Label>
-          <Select value={level} onValueChange={setLevel}>
-            <SelectTrigger className="h-11 rounded-xl" aria-label="Level">
-              <SelectValue placeholder="Choose…" />
-            </SelectTrigger>
-            <SelectContent>
-              {LEVELS.map((l) => (
-                <SelectItem key={l.id} value={l.id}>
-                  {l.name} · {l.cefr}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-        <div className="grid gap-1.5">
-          <Label>Skill</Label>
-          <Select value={skill} onValueChange={setSkill}>
-            <SelectTrigger className="h-11 rounded-xl" aria-label="Skill">
-              <SelectValue placeholder="Choose…" />
-            </SelectTrigger>
-            <SelectContent>
-              {SKILLS.map((s) => (
-                <SelectItem key={s.id} value={s.id}>
-                  {s.name}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
+      <div className="grid gap-2">
+        <Label>Levels <span className="font-normal text-muted-foreground">(choose one or more)</span></Label>
+        {(["yle", "suite"] as const).map((g) => (
+          <div key={g} className="flex flex-wrap gap-2">
+            <span className="w-full font-serif text-xs uppercase tracking-wider text-muted-foreground">
+              {g === "yle" ? "Young Learners" : "Cambridge Suite"}
+            </span>
+            {LEVELS.filter((l) => l.group === g).map((l) => (
+              <button key={l.id} type="button" aria-pressed={levels.includes(l.id)} onClick={() => setLevels((v) => toggle(v, l.id))} className={cn(chip, levels.includes(l.id) && chipOn)}>
+                {l.name} <span className="font-normal opacity-70">{l.cefr}</span>
+              </button>
+            ))}
+          </div>
+        ))}
+      </div>
+
+      <div className="grid gap-2">
+        <Label>Skills <span className="font-normal text-muted-foreground">(choose one or more)</span></Label>
+        <div className="flex flex-wrap gap-2">
+          {SKILLS.map((sk) => (
+            <button key={sk.id} type="button" aria-pressed={skills.includes(sk.id)} onClick={() => setSkills((v) => toggle(v, sk.id))} className={cn(chip, skills.includes(sk.id) && chipOn)}>
+              {sk.name}
+            </button>
+          ))}
         </div>
       </div>
 
@@ -267,7 +300,7 @@ export function AddLinkForm({ onAdded }: { onAdded?: () => void }) {
       </div>
 
       <Button type="submit" variant="popPrimary" size="lg" disabled={busy}>
-        <Plus /> {busy ? "Saving…" : "Add to the catalogue"}
+        {editing ? <Save /> : <Plus />} {busy ? "Saving…" : editing ? "Save changes" : "Add to the catalogue"}
       </Button>
     </form>
   );

@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { ResourceCard } from "@/components/ResourceCard";
 import { supabase } from "@/integrations/supabase/client";
 import { AdminOnly } from "@/components/AdminOnly";
+import { EditResourceButton } from "@/components/EditResourceButton";
 import { QR_BUCKET } from "@/lib/qr-upload";
 import { LEVELS } from "@/lib/catalog";
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
@@ -151,9 +152,12 @@ function ResourceList() {
               key={r.id}
               resource={r}
               actions={
+                <>
+                <EditResourceButton resource={r} />
                 <Button size="sm" variant="ghost" onClick={() => remove(r.id, r.title, r.qr_image_url)} aria-label={`Remove ${r.title}`}>
                   <Trash2 /> Remove
                 </Button>
+                </>
               }
             />
           ))}

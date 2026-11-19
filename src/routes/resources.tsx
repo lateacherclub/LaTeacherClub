@@ -6,6 +6,7 @@ import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ResourceCard } from "@/components/ResourceCard";
+import { EditResourceButton } from "@/components/EditResourceButton";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, levelById, skillById } from "@/lib/catalog";
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -54,8 +55,8 @@ function ResourcesPage() {
     const needle = (q ?? "").toLowerCase().trim();
     return resources.filter(
       (r) =>
-        (!level || r.level === level) &&
-        (!skill || r.skill === skill) &&
+        (!level || r.levels.includes(level)) &&
+        (!skill || r.skills.includes(skill)) &&
         (!needle || `${r.title} ${r.description}`.toLowerCase().includes(needle)),
     );
   }, [resources, level, skill, q]);
@@ -141,7 +142,7 @@ function ResourcesPage() {
       ) : (
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((r) => (
-            <ResourceCard key={r.id} resource={r} />
+            <ResourceCard key={r.id} resource={r} actions={isAdmin ? <EditResourceButton resource={r} /> : undefined} />
           ))}
         </div>
       )}

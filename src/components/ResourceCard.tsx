@@ -14,8 +14,8 @@ const KIND_META = {
 
 export function ResourceCard({ resource, actions }: { resource: ResourceRow; actions?: React.ReactNode }) {
   const [preview, setPreview] = useState(false);
-  const level = levelById(resource.level);
-  const skill = skillById(resource.skill);
+  const levels = resource.levels.map(levelById).filter((l) => l !== undefined);
+  const skills = resource.skills.map(skillById).filter((s) => s !== undefined);
   const kind = (resource.kind in KIND_META ? resource.kind : "other") as keyof typeof KIND_META;
   const live = kind === "canva" && resource.keep_original_link;
   const meta = live ? { label: "Canva · class link", Icon: Users } : KIND_META[kind];
@@ -28,12 +28,14 @@ export function ResourceCard({ resource, actions }: { resource: ResourceRow; act
         <span className="inline-flex items-center gap-1 rounded-full bg-primary px-2.5 py-1 text-primary-foreground">
           <meta.Icon className="h-3.5 w-3.5" /> {meta.label}
         </span>
-        {level && (
-          <span className={`rounded-full border border-primary/25 px-2.5 py-1 text-foreground ${level.tag}`}>
+        {levels.map((level) => (
+          <span key={level.id} className={`rounded-full border border-primary/25 px-2.5 py-1 text-foreground ${level.tag}`}>
             {level.name} · {level.cefr}
           </span>
-        )}
-        {skill && <span className="rounded-full border border-primary/25 px-2.5 py-1 text-foreground">{skill.name}</span>}
+        ))}
+        {skills.map((skill) => (
+          <span key={skill.id} className="rounded-full border border-primary/25 px-2.5 py-1 text-foreground">{skill.name}</span>
+        ))}
       </div>
       <h3 className="mt-3 text-xl font-bold leading-snug text-foreground">{resource.title}</h3>
       {resource.description && (
