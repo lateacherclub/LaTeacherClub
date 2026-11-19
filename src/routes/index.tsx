@@ -4,6 +4,7 @@ import { SKILL_ICONS } from "@/lib/skill-icons";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { IconRow } from "@/components/SiteFooter";
+import { InstallVerbsApp } from "@/components/InstallVerbsApp";
 import verbsLogo from "@/assets/learn-your-irregulars-logo.png.asset.json";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, type Level } from "@/lib/catalog";
 
@@ -157,9 +158,12 @@ function Index() {
             200 verbs with past simple, past participle and Spanish translation. Practice mode with hints or exam mode,
             by level.
           </p>
-          <Button asChild size="lg" variant="pop" className="mt-6">
-            <Link to="/verbs">▶ Start practising</Link>
-          </Button>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <Button asChild size="lg" variant="pop">
+              <Link to="/verbs">▶ Start practising</Link>
+            </Button>
+            <InstallVerbsApp variant="secondary" />
+          </div>
         </div>
       </section>
 

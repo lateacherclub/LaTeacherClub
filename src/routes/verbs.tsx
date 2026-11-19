@@ -16,6 +16,7 @@ import {
   type VerbLevel,
 } from "@/lib/verbs";
 import { cn } from "@/lib/utils";
+import { InstallVerbsApp } from "@/components/InstallVerbsApp";
 import verbsLogo from "@/assets/learn-your-irregulars-logo.png.asset.json";
 
 export const Route = createFileRoute("/verbs")({
@@ -73,6 +74,9 @@ function VerbsPage() {
         <p className="mx-auto mt-3 max-w-lg text-muted-foreground">
           Read the table, find the missing word and write it. Ready? Let&apos;s go!
         </p>
+        <div className="mt-4">
+          <InstallVerbsApp />
+        </div>
         <div className="mt-6 inline-flex rounded-full border border-primary bg-card p-1">
           {(
             [
