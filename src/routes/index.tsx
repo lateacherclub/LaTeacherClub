@@ -4,6 +4,7 @@ import { SKILL_ICONS } from "@/lib/skill-icons";
 import { Button } from "@/components/ui/button";
 import { Logo } from "@/components/Logo";
 import { IconRow } from "@/components/SiteFooter";
+import { InstallPlatform } from "@/components/InstallPlatform";
 import { InstallVerbsApp } from "@/components/InstallVerbsApp";
 import verbsLogo from "@/assets/learn-your-irregulars-logo.png.asset.json";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, type Level } from "@/lib/catalog";
@@ -82,6 +83,7 @@ function Index() {
               <Presentation /> Explore resources
             </Link>
           </Button>
+          <InstallPlatform />
         </div>
         <IconRow className="mt-14" />
       </section>

@@ -49,11 +49,9 @@ export function SiteHeader() {
           )}
           <Link
             to={session ? "/admin" : "/auth"}
-            className="ml-1 inline-flex h-8 w-8 items-center justify-center rounded-full text-muted-foreground hover:bg-accent hover:text-primary"
-            aria-label={session ? "Admin panel" : "Admin sign in"}
-            title={session ? "Admin panel" : "Admin sign in"}
+            className="ml-1 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-foreground/80 hover:bg-accent hover:text-primary"
           >
-            <Lock className="h-4 w-4" />
+            <Lock className="h-4 w-4" /> {session ? "My account" : "Log in"}
           </Link>
         </nav>
       </div>

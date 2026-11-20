@@ -3,6 +3,7 @@ import type { Session } from "@supabase/supabase-js";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
+import { forgetIfNotRemembered } from "@/lib/remember-me";
 
 type AuthState = { session: Session | null; ready: boolean; isAdmin: boolean; adminChecked: boolean };
 const AuthContext = createContext<AuthState>({ session: null, ready: false, isAdmin: false, adminChecked: false });
@@ -14,6 +15,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const queryClient = useQueryClient();
 
   useEffect(() => {
+    forgetIfNotRemembered();
     const { data } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;

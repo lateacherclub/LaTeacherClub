@@ -5,6 +5,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { setRememberMe } from "@/lib/remember-me";
 import { Logo } from "@/components/Logo";
 import { supabase } from "@/integrations/supabase/client";
 import { lovable } from "@/integrations/lovable/index";
@@ -12,9 +14,9 @@ import { lovable } from "@/integrations/lovable/index";
 export const Route = createFileRoute("/auth")({
   head: () => ({
     meta: [
-      { title: "Admin sign in · La Teacher Club" },
+      { title: "Log in · La Teacher Club" },
       { name: "description", content: "Private sign in to manage the La Teacher Club resource catalogue." },
-      { property: "og:title", content: "Admin sign in · La Teacher Club" },
+      { property: "og:title", content: "Log in · La Teacher Club" },
       { property: "og:description", content: "Private sign in to manage the resource catalogue." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
@@ -40,6 +42,14 @@ function AuthPage() {
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
+  const [remember, setRemember] = useState(true);
+
+  async function forgot() {
+    if (!email) { toast.error("Type your email first"); return; }
+    const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + "/reset-password" });
+    if (error) { toast.error(error.message); return; }
+    toast.success("Check your inbox for a reset link");
+  }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
@@ -48,6 +58,7 @@ function AuthPage() {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
+        setRememberMe(remember);
         navigate({ to: "/admin" });
       } else {
         const { error } = await supabase.auth.signUp({
@@ -79,10 +90,8 @@ function AuthPage() {
     <div className="mx-auto max-w-md px-5 py-14">
       <div className="rounded-3xl border border-primary bg-card p-8 shadow-soft">
         <Logo className="mx-auto h-24 w-24" />
-        <h1 className="mt-4 text-center text-3xl font-bold">{mode === "signin" ? "Admin sign in" : "Create account"}</h1>
-        <p className="mt-1 text-center text-sm text-muted-foreground">
-          Only needed to manage the catalogue. Teachers don&apos;t need an account to browse resources.
-        </p>
+        <p className="mt-3 text-center font-serif italic text-muted-foreground">English Teachers Collective</p>
+        <h1 className="mt-2 text-center text-3xl font-bold">{mode === "signin" ? "Log in" : "Create account"}</h1>
         {sent ? (
           <p className="mt-6 rounded-2xl bg-tag-sage/60 p-4 text-center text-sm">
             We&apos;ve sent an email to <strong>{email}</strong>. Open it to confirm your account, then sign in.
@@ -122,8 +131,18 @@ function AuthPage() {
                   className="h-11 rounded-xl"
                 />
               </div>
+              {mode === "signin" && (
+                <div className="flex items-center justify-between text-sm">
+                  <label className="flex items-center gap-2">
+                    <Checkbox checked={remember} onCheckedChange={(v) => setRemember(v === true)} /> Remember me
+                  </label>
+                  <button type="button" onClick={forgot} className="text-primary underline underline-offset-4">
+                    Forgot password?
+                  </button>
+                </div>
+              )}
               <Button type="submit" variant="popPrimary" size="lg" disabled={busy}>
-                {mode === "signin" ? "Sign in" : "Create account"}
+                {mode === "signin" ? "Log in" : "Create account"}
               </Button>
             </form>
             <button
