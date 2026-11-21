@@ -36,3 +36,5 @@ use the editor.
 - Uploaded QR images live in the private `qr-codes` bucket; `resources.qr_image_url` stores the object path and visitors get short-lived signed URLs.
 - Level/skill/kind IDs are defined once in `src/lib/catalog.ts`; irregular verb data and answer checking live in `src/lib/verbs.ts` (covered by tests).
 - The original logo is served as a CDN asset and displayed unmodified (`mix-blend-multiply` only blends its white paper into the background).
+
+- Editing rights: `public.can_edit()` (admin or teacher role) gates resource/QR writes; only admin manages Drive folders and teachers via `src/lib/teachers.functions.ts` (admin creates teacher accounts server-side).

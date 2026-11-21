@@ -47,7 +47,7 @@ const chipActive = "border-primary bg-primary text-primary-foreground hover:bg-p
 function ResourcesPage() {
   const { level, skill, q } = Route.useSearch();
   const navigate = useNavigate({ from: "/resources" });
-  const { isAdmin } = useAuth();
+  const { isEditor } = useAuth();
   const { data: resources } = useSuspenseQuery(resourcesQuery);
   const { data: folders } = useSuspenseQuery(levelFoldersQuery);
 
@@ -75,7 +75,7 @@ function ResourcesPage() {
           </h1>
         </div>
         <div className="flex flex-wrap gap-3">
-          {isAdmin && (
+          {isEditor && (
             <Button asChild variant="popCard">
               <Link to="/add">
                 <Plus /> Add link
@@ -142,7 +142,7 @@ function ResourcesPage() {
       ) : (
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((r) => (
-            <ResourceCard key={r.id} resource={r} actions={isAdmin ? <EditResourceButton resource={r} /> : undefined} />
+            <ResourceCard key={r.id} resource={r} actions={isEditor ? <EditResourceButton resource={r} /> : undefined} />
           ))}
         </div>
       )}

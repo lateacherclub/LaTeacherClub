@@ -5,8 +5,8 @@ import { useRouter } from "@tanstack/react-router";
 import { supabase } from "@/integrations/supabase/client";
 import { forgetIfNotRemembered } from "@/lib/remember-me";
 
-type AuthState = { session: Session | null; ready: boolean; isAdmin: boolean; adminChecked: boolean };
-const AuthContext = createContext<AuthState>({ session: null, ready: false, isAdmin: false, adminChecked: false });
+type AuthState = { session: Session | null; ready: boolean; isAdmin: boolean; isEditor: boolean; adminChecked: boolean };
+const AuthContext = createContext<AuthState>({ session: null, ready: false, isAdmin: false, isEditor: false, adminChecked: false });
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
@@ -38,10 +38,9 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .from("user_roles")
         .select("role")
         .eq("user_id", userId!)
-        .eq("role", "admin")
-        .maybeSingle();
+        .in("role", ["admin", "teacher"]);
       if (error) throw error;
-      return !!data;
+      return { admin: data.some((r) => r.role === "admin"), editor: data.length > 0 };
     },
   });
 
@@ -50,7 +49,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       value={{
         session,
         ready,
-        isAdmin: !!userId && admin.data === true,
+        isAdmin: !!userId && admin.data?.admin === true,
+        isEditor: !!userId && admin.data?.editor === true,
         adminChecked: !userId ? ready : admin.isFetched,
       }}
     >
