@@ -1,3 +1,4 @@
+import { MembersOnly } from "@/components/MembersOnly";
 import { useMemo, useRef, useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
 import { Check, Lightbulb, RotateCcw, Search, X } from "lucide-react";
@@ -19,7 +20,7 @@ import { cn } from "@/lib/utils";
 import { InstallVerbsApp } from "@/components/InstallVerbsApp";
 import verbsLogo from "@/assets/learn-your-irregulars-logo.png.asset.json";
 
-export const Route = createFileRoute("/verbs")({
+export const Route = createFileRoute("/_authenticated/verbs")({
   head: () => ({
     meta: [
       { title: "Learn Your Irregulars · English irregular verbs game" },
@@ -34,7 +35,11 @@ export const Route = createFileRoute("/verbs")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: VerbsPage,
+  component: () => (
+    <MembersOnly>
+      <VerbsPage />
+    </MembersOnly>
+  ),
 });
 
 type Mode = "practice" | "exam";

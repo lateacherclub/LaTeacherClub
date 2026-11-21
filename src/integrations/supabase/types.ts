@@ -32,6 +32,33 @@ export type Database = {
         }
         Relationships: []
       }
+      members: {
+        Row: {
+          accepted_at: string | null
+          approved_at: string | null
+          email: string
+          invited_at: string
+          status: string
+          user_id: string
+        }
+        Insert: {
+          accepted_at?: string | null
+          approved_at?: string | null
+          email: string
+          invited_at?: string
+          status?: string
+          user_id: string
+        }
+        Update: {
+          accepted_at?: string | null
+          approved_at?: string | null
+          email?: string
+          invited_at?: string
+          status?: string
+          user_id?: string
+        }
+        Relationships: []
+      }
       resources: {
         Row: {
           created_at: string
@@ -101,6 +128,7 @@ export type Database = {
     }
     Functions: {
       can_edit: { Args: { _user_id: string }; Returns: boolean }
+      can_view: { Args: { _user_id: string }; Returns: boolean }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

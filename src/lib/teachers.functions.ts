@@ -9,39 +9,64 @@ async function assertAdmin(supabase: any, userId: string) {
   return supabaseAdmin;
 }
 
+export type MemberStatus = "invited" | "pending" | "active" | "revoked";
+
 export const listTeachers = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const admin = await assertAdmin(context.supabase, context.userId);
-    const { data: roles, error } = await admin.from("user_roles").select("user_id").eq("role", "teacher");
+    const { data, error } = await admin
+      .from("members")
+      .select("user_id, email, status, invited_at, accepted_at, approved_at")
+      .order("invited_at", { ascending: false });
     if (error) throw new Error(error.message);
-    const out: { id: string; email: string }[] = [];
-    for (const r of roles ?? []) {
-      const { data } = await admin.auth.admin.getUserById(r.user_id);
-      out.push({ id: r.user_id, email: data.user?.email ?? "(unknown)" });
-    }
-    return out;
+    return (data ?? []).map((m) => ({ ...m, status: m.status as MemberStatus }));
   });
 
-export const addTeacher = createServerFn({ method: "POST" })
+const inviteInput = z.object({ email: z.string().trim().toLowerCase().email().max(255), origin: z.string().url().max(200) });
+
+export const inviteTeacher = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ email: z.string().trim().email(), password: z.string().min(8).max(72) }).parse(i))
+  .inputValidator((i: unknown) => inviteInput.parse(i))
   .handler(async ({ data, context }) => {
     const admin = await assertAdmin(context.supabase, context.userId);
-    const created = await admin.auth.admin.createUser({ email: data.email, password: data.password, email_confirm: true });
-    if (created.error) throw new Error(created.error.message);
-    const id = created.data.user.id;
-    const { error } = await admin.from("user_roles").insert({ user_id: id, role: "teacher" });
+    const res = await admin.auth.admin.inviteUserByEmail(data.email, { redirectTo: `${data.origin}/accept-invite` });
+    if (res.error) throw new Error(res.error.message);
+    const id = res.data.user.id;
+    const { error } = await admin
+      .from("members")
+      .upsert({ user_id: id, email: data.email, status: "invited", invited_at: new Date().toISOString() });
     if (error) throw new Error(error.message);
     return { id };
   });
 
-export const removeTeacher = createServerFn({ method: "POST" })
+/** Called by the invited teacher after choosing their password. */
+export const acceptInvite = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("members")
+      .update({ status: "pending", accepted_at: new Date().toISOString() })
+      .eq("user_id", context.userId)
+      .eq("status", "invited");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
+export const setTeacherAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), allow: z.boolean() }).parse(i))
   .handler(async ({ data, context }) => {
     const admin = await assertAdmin(context.supabase, context.userId);
-    const { error } = await admin.from("user_roles").delete().eq("user_id", data.id).eq("role", "teacher");
-    if (error) throw new Error(error.message);
+    if (data.allow) {
+      const { error } = await admin.from("user_roles").upsert({ user_id: data.id, role: "teacher" }, { onConflict: "user_id,role" });
+      if (error) throw new Error(error.message);
+      await admin.from("members").update({ status: "active", approved_at: new Date().toISOString() }).eq("user_id", data.id);
+    } else {
+      const { error } = await admin.from("user_roles").delete().eq("user_id", data.id).eq("role", "teacher");
+      if (error) throw new Error(error.message);
+      await admin.from("members").update({ status: "revoked" }).eq("user_id", data.id);
+    }
     return { ok: true };
   });

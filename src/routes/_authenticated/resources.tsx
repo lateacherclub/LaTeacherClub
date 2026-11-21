@@ -1,3 +1,4 @@
+import { MembersOnly } from "@/components/MembersOnly";
 import { useMemo } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
@@ -13,7 +14,7 @@ import { cn } from "@/lib/utils";
 
 type Search = { level?: string | undefined; skill?: string | undefined; q?: string | undefined };
 
-export const Route = createFileRoute("/resources")({
+export const Route = createFileRoute("/_authenticated/resources")({
   validateSearch: (s: Record<string, unknown>): Search => ({
     level: typeof s["level"] === "string" && levelById(s["level"]) ? s["level"] : undefined,
     skill: typeof s["skill"] === "string" && skillById(s["skill"]) ? s["skill"] : undefined,
@@ -37,7 +38,11 @@ export const Route = createFileRoute("/resources")({
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  component: ResourcesPage,
+  component: () => (
+    <MembersOnly>
+      <ResourcesPage />
+    </MembersOnly>
+  ),
 });
 
 const chip =

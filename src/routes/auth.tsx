@@ -59,7 +59,7 @@ function AuthPage() {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
         if (error) throw error;
         setRememberMe(remember);
-        navigate({ to: "/admin" });
+        navigate({ to: "/resources" });
       } else {
         const { error } = await supabase.auth.signUp({
           email,
@@ -83,7 +83,7 @@ function AuthPage() {
       return;
     }
     if (result.redirected) return;
-    navigate({ to: "/admin" });
+    navigate({ to: "/resources" });
   }
 
   return (
@@ -145,13 +145,9 @@ function AuthPage() {
                 {mode === "signin" ? "Log in" : "Create account"}
               </Button>
             </form>
-            <button
-              type="button"
-              onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
-              className="mt-4 w-full text-center text-sm text-muted-foreground underline underline-offset-4 hover:text-primary"
-            >
-              {mode === "signin" ? "No account yet? Create one" : "Already have an account? Sign in"}
-            </button>
+            <p className="mt-4 text-center text-sm text-muted-foreground">
+              Access is by invitation only. Ask the La Teacher Club admin for an invite.
+            </p>
           </>
         )}
       </div>
