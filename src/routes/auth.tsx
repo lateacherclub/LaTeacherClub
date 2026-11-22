@@ -37,11 +37,11 @@ const GOOGLE_G = (
 
 function AuthPage() {
   const navigate = useNavigate();
-  const [mode, setMode] = useState<"signin" | "signup">("signin");
+  const mode = "signin" as const;
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [busy, setBusy] = useState(false);
-  const [sent, setSent] = useState(false);
+  const sent = false;
   const [remember, setRemember] = useState(true);
 
   async function forgot() {
@@ -60,14 +60,6 @@ function AuthPage() {
         if (error) throw error;
         setRememberMe(remember);
         navigate({ to: "/resources" });
-      } else {
-        const { error } = await supabase.auth.signUp({
-          email,
-          password,
-          options: { emailRedirectTo: window.location.origin + "/admin" },
-        });
-        if (error) throw error;
-        setSent(true);
       }
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not sign in");

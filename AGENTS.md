@@ -30,7 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
-- Public catalogue reads go through `src/lib/resources.functions.ts` (publishable-key server client) so SSR loaders work without a session; admin writes use the browser client and rely on RLS `has_role(auth.uid(), 'admin')`.
+- Catalogue reads use the browser client in `src/lib/queries.ts` (RLS as the signed-in member).
 - Roles live in `public.user_roles`; a trigger makes the first account ever created the admin. Never derive admin from user metadata.
 - Canva links are normalised to `/view` via `publicUrl` both when saving and when displaying, unless `keep_original_link` is set (class links students work in).
 - Uploaded QR images live in the private `qr-codes` bucket; `resources.qr_image_url` stores the object path and visitors get short-lived signed URLs.
@@ -38,3 +38,4 @@ use the editor.
 - The original logo is served as a CDN asset and displayed unmodified (`mix-blend-multiply` only blends its white paper into the background).
 
 - Editing rights: `public.can_edit()` (admin or teacher role) gates resource/QR writes; only admin manages Drive folders and teachers via `src/lib/teachers.functions.ts` (admin creates teacher accounts server-side).
+- The platform is members-only: catalogue/verbs live under `_authenticated` and RLS `can_view()` (admin or teacher role) gates reads; teachers join via admin email invite (`/accept-invite`) and `public.members` tracks invited → pending → active.
