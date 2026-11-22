@@ -30,14 +30,23 @@ export const inviteTeacher = createServerFn({ method: "POST" })
   .inputValidator((i: unknown) => inviteInput.parse(i))
   .handler(async ({ data, context }) => {
     const admin = await assertAdmin(context.supabase, context.userId);
-    const res = await admin.auth.admin.inviteUserByEmail(data.email, { redirectTo: `${data.origin}/accept-invite` });
-    if (res.error) throw new Error(res.error.message);
+    const redirectTo = `${data.origin}/accept-invite`;
+    // Generate the secure invitation link without sending an automatic email (the admin sends it from Gmail).
+    let res = await admin.auth.admin.generateLink({ type: "invite", email: data.email, options: { redirectTo } });
+    if (res.error) {
+      // Already invited before: issue a fresh one-time link for the same address.
+      const { data: existing } = await admin.from("members").select("status").eq("email", data.email).maybeSingle();
+      if (!existing || existing.status !== "invited") throw new Error(res.error.message);
+      res = await admin.auth.admin.generateLink({ type: "magiclink", email: data.email, options: { redirectTo } });
+      if (res.error) throw new Error(res.error.message);
+    }
     const id = res.data.user.id;
+    const link = res.data.properties.action_link;
     const { error } = await admin
       .from("members")
       .upsert({ user_id: id, email: data.email, status: "invited", invited_at: new Date().toISOString() });
     if (error) throw new Error(error.message);
-    return { id };
+    return { id, link };
   });
 
 /** Called by the invited teacher after choosing their password. */
