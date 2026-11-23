@@ -1,0 +1,71 @@
+import { useState } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { Trash2 } from "lucide-react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
+import { supabase } from "@/integrations/supabase/client";
+import { QR_BUCKET } from "@/lib/qr-upload";
+import { resourcesQuery, type ResourceRow } from "@/lib/queries";
+
+/** Any editor (admin or teacher) can delete a link; RLS can_edit() enforces it. */
+export function DeleteResourceButton({ resource }: { resource: ResourceRow }) {
+  const queryClient = useQueryClient();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+
+  async function remove() {
+    setBusy(true);
+    const { error } = await supabase.from("resources").delete().eq("id", resource.id);
+    if (error) {
+      setBusy(false);
+      toast.error(`Could not delete: ${error.message}`);
+      return;
+    }
+    if (resource.qr_image_url) await supabase.storage.from(QR_BUCKET).remove([resource.qr_image_url]);
+    setBusy(false);
+    setOpen(false);
+    toast.success("Link deleted");
+    queryClient.invalidateQueries({ queryKey: resourcesQuery.queryKey });
+  }
+
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`Delete ${resource.title}`}>
+        <Trash2 /> Delete
+      </Button>
+      <AlertDialog open={open} onOpenChange={setOpen}>
+        <AlertDialogContent className="bg-card">
+          <AlertDialogHeader>
+            <AlertDialogTitle className="font-serif">Delete this link?</AlertDialogTitle>
+            <AlertDialogDescription>
+              &ldquo;{resource.title}&rdquo; will be removed from the platform. The original presentation and your Google Drive files are not affected.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={busy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction
+              disabled={busy}
+              className="bg-destructive text-destructive-foreground hover:bg-destructive/90"
+              onClick={(e) => {
+                e.preventDefault();
+                void remove();
+              }}
+            >
+              <Trash2 /> Delete
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  );
+}

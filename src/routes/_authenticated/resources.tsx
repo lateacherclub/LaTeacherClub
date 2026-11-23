@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ResourceCard } from "@/components/ResourceCard";
 import { EditResourceButton } from "@/components/EditResourceButton";
+import { DeleteResourceButton } from "@/components/DeleteResourceButton";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, levelById, skillById } from "@/lib/catalog";
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -147,7 +148,14 @@ function ResourcesPage() {
       ) : (
         <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
           {filtered.map((r) => (
-            <ResourceCard key={r.id} resource={r} actions={isEditor ? <EditResourceButton resource={r} /> : undefined} />
+            <ResourceCard key={r.id} resource={r} actions={
+                isEditor ? (
+                  <>
+                    <EditResourceButton resource={r} />
+                    <DeleteResourceButton resource={r} />
+                  </>
+                ) : undefined
+              } />
           ))}
         </div>
       )}

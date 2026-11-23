@@ -63,6 +63,65 @@ export const acceptInvite = createServerFn({ method: "POST" })
     return { ok: true };
   });
 
+async function assertNotAdminTarget(admin: any, targetId: string, selfId: string) {
+  if (targetId === selfId) throw new Error("You cannot change your own access");
+  const { data } = await admin.from("user_roles").select("role").eq("user_id", targetId).eq("role", "admin").maybeSingle();
+  if (data) throw new Error("The admin account cannot be changed here");
+}
+
+/** Authorise (allow=true) or revoke (allow=false). Revoking removes the teacher role and blocks sign-in. */
+export const setTeacherAccess = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), allow: z.boolean() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const admin = await assertAdmin(context.supabase, context.userId);
+    await assertNotAdminTarget(admin, data.id, context.userId);
+    if (data.allow) {
+      const unban = await admin.auth.admin.updateUserById(data.id, { ban_duration: "none" });
+      if (unban.error) throw new Error(unban.error.message);
+      const { error } = await admin.from("user_roles").upsert({ user_id: data.id, role: "teacher" }, { onConflict: "user_id,role" });
+      if (error) throw new Error(error.message);
+      await admin.from("members").update({ status: "active", approved_at: new Date().toISOString() }).eq("user_id", data.id);
+    } else {
+      const { error } = await admin.from("user_roles").delete().eq("user_id", data.id).eq("role", "teacher");
+      if (error) throw new Error(error.message);
+      // Block sign-in and session refresh until the admin authorises again.
+      const ban = await admin.auth.admin.updateUserById(data.id, { ban_duration: "876000h" });
+      if (ban.error) throw new Error(ban.error.message);
+      await admin.from("members").update({ status: "revoked" }).eq("user_id", data.id);
+    }
+    return { ok: true };
+  });
+
+/** Cancel an invitation that has not been accepted yet: the link stops working and the address can be invited again. */
+export const cancelInvitation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const admin = await assertAdmin(context.supabase, context.userId);
+    await assertNotAdminTarget(admin, data.id, context.userId);
+    const { data: m } = await admin.from("members").select("status").eq("user_id", data.id).maybeSingle();
+    if (!m || m.status !== "invited") throw new Error("Only invitations not yet accepted can be cancelled");
+    const del = await admin.auth.admin.deleteUser(data.id);
+    if (del.error) throw new Error(del.error.message);
+    await admin.from("members").delete().eq("user_id", data.id);
+    return { ok: true };
+  });
+
+/** Called by the invited teacher after choosing their password. */
+export const acceptInvite = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin
+      .from("members")
+      .update({ status: "pending", accepted_at: new Date().toISOString() })
+      .eq("user_id", context.userId)
+      .eq("status", "invited");
+    if (error) throw new Error(error.message);
+    return { ok: true };
+  });
+
 export const setTeacherAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((i: unknown) => z.object({ id: z.string().uuid(), allow: z.boolean() }).parse(i))

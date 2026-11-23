@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
-import { LogOut, Plus, Save, Trash2 } from "lucide-react";
+import { LogOut, Plus, Save } from "lucide-react";
 import { toast } from "sonner";
 import { z } from "zod";
 import { Button } from "@/components/ui/button";
@@ -13,7 +13,7 @@ import { AdminOnly } from "@/components/AdminOnly";
 import { TeachersPanel } from "@/components/TeachersPanel";
 import { useAuth } from "@/hooks/use-auth";
 import { EditResourceButton } from "@/components/EditResourceButton";
-import { QR_BUCKET } from "@/lib/qr-upload";
+import { DeleteResourceButton } from "@/components/DeleteResourceButton";
 import { LEVELS } from "@/lib/catalog";
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
 
@@ -133,20 +133,7 @@ function LevelFolders() {
 }
 
 function ResourceList() {
-  const queryClient = useQueryClient();
   const { data = [] } = useQuery(resourcesQuery);
-
-  async function remove(id: string, title: string, qrPath: string | null) {
-    if (!confirm(`Remove "${title}" from the catalogue?`)) return;
-    const { error } = await supabase.from("resources").delete().eq("id", id);
-    if (error) {
-      toast.error(`Could not remove: ${error.message}`);
-      return;
-    }
-    if (qrPath) await supabase.storage.from(QR_BUCKET).remove([qrPath]);
-    toast.success("Resource removed");
-    queryClient.invalidateQueries({ queryKey: resourcesQuery.queryKey });
-  }
 
   return (
     <section className="mt-12">
@@ -162,9 +149,7 @@ function ResourceList() {
               actions={
                 <>
                 <EditResourceButton resource={r} />
-                <Button size="sm" variant="ghost" onClick={() => remove(r.id, r.title, r.qr_image_url)} aria-label={`Remove ${r.title}`}>
-                  <Trash2 /> Remove
-                </Button>
+                <DeleteResourceButton resource={r} />
                 </>
               }
             />
