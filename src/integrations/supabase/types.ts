@@ -20,6 +20,7 @@ export type Database = {
           level: string
           updated_at: string
         }
+        ComputedFields: never
         Insert: {
           drive_url?: string | null
           level: string
@@ -41,6 +42,7 @@ export type Database = {
           status: string
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           accepted_at?: string | null
           approved_at?: string | null
@@ -74,6 +76,7 @@ export type Database = {
           title: string
           url: string
         }
+        ComputedFields: never
         Insert: {
           created_at?: string
           description?: string
@@ -110,6 +113,7 @@ export type Database = {
           role: Database["public"]["Enums"]["app_role"]
           user_id: string
         }
+        ComputedFields: never
         Insert: {
           id?: string
           role: Database["public"]["Enums"]["app_role"]
