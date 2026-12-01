@@ -25,17 +25,21 @@ export function DeleteResourceButton({ resource }: { resource: ResourceRow }) {
 
   async function remove() {
     setBusy(true);
-    const { error } = await supabase.from("resources").delete().eq("id", resource.id);
-    if (error) {
+    try {
+      const { error } = await supabase.from("resources").delete().eq("id", resource.id).select("id").single();
+      if (error) throw new Error(error.message);
+      if (resource.qr_image_url) {
+        const qr = await supabase.storage.from(QR_BUCKET).remove([resource.qr_image_url]);
+        if (qr.error) toast.warning("Link deleted, but its QR image could not be removed");
+      }
+      setOpen(false);
+      toast.success("Link deleted");
+      await queryClient.invalidateQueries({ queryKey: resourcesQuery.queryKey });
+    } catch (error) {
+      toast.error(error instanceof Error ? error.message : "Could not delete the link");
+    } finally {
       setBusy(false);
-      toast.error(`Could not delete: ${error.message}`);
-      return;
     }
-    if (resource.qr_image_url) await supabase.storage.from(QR_BUCKET).remove([resource.qr_image_url]);
-    setBusy(false);
-    setOpen(false);
-    toast.success("Link deleted");
-    queryClient.invalidateQueries({ queryKey: resourcesQuery.queryKey });
   }
 
   return (

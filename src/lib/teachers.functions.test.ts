@@ -1,0 +1,52 @@
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+const mocks = vi.hoisted(() => {
+  const chain: Record<string, ReturnType<typeof vi.fn>> = {};
+  for (const key of ["select", "eq", "delete", "upsert", "update"]) chain[key] = vi.fn();
+  return { chain, from: vi.fn(), rpc: vi.fn(), updateUser: vi.fn(), maybeSingle: vi.fn() };
+});
+vi.mock("@tanstack/react-start", () => ({ createServerFn: () => {
+  const builder = { middleware: () => builder, inputValidator: () => builder, handler: (fn: unknown) => fn };
+  return builder;
+} }));
+vi.mock("@/integrations/supabase/auth-middleware", () => ({ requireSupabaseAuth: {} }));
+vi.mock("@/integrations/supabase/client.server", () => ({ supabaseAdmin: { from: mocks.from, auth: { admin: { updateUserById: mocks.updateUser } } } }));
+import { setTeacherAccess } from "./teachers.functions";
+const target = "53d1aa85-a926-44d1-b020-407eaf8c6e75";
+const actor = "fab2a06f-58d3-41a9-a59a-46b919508973";
+const run = setTeacherAccess as unknown as (input: { data: { id: string; allow: boolean }; context: { userId: string; supabase: { rpc: typeof mocks.rpc } } }) => Promise<unknown>;
+const execute = (allow: boolean, id = target) => run({ data: { id, allow }, context: { userId: actor, supabase: { rpc: mocks.rpc } } });
+beforeEach(() => {
+  vi.clearAllMocks();
+  const result = { ...mocks.chain, maybeSingle: mocks.maybeSingle, then: (resolve: (value: unknown) => void) => resolve({ error: null }) };
+  for (const fn of Object.values(mocks.chain)) fn.mockReturnValue(result);
+  mocks.from.mockReturnValue(result);
+  mocks.rpc.mockResolvedValue({ data: true });
+  mocks.maybeSingle.mockResolvedValue({ data: null, error: null });
+  mocks.updateUser.mockResolvedValue({ error: null });
+});
+describe("Teacher access", () => {
+  it("revokes the teacher role and records removed access", async () => {
+    await execute(false);
+    expect(mocks.chain['delete']).toHaveBeenCalled();
+    expect(mocks.chain['eq']).toHaveBeenCalledWith("role", "teacher");
+    expect(mocks.chain['update']).toHaveBeenCalledWith({ status: "revoked" });
+    expect(mocks.updateUser).toHaveBeenCalledWith(target, { ban_duration: "876000h" });
+    expect(mocks.from).not.toHaveBeenCalledWith("resources");
+  });
+  it("only the administrator can remove access", async () => {
+    mocks.rpc.mockResolvedValue({ data: false });
+    await expect(execute(false)).rejects.toThrow("Only the admin");
+    expect(mocks.from).not.toHaveBeenCalled();
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+  it("reauthorises the same teacher without deleting their account", async () => {
+    await execute(true);
+    expect(mocks.updateUser).toHaveBeenCalledWith(target, { ban_duration: "none" });
+    expect(mocks.chain['upsert']).toHaveBeenCalledWith({ user_id: target, role: "teacher" }, { onConflict: "user_id,role" });
+  });
+  it("prevents removing the administrator's own access", async () => {
+    await expect(execute(false, actor)).rejects.toThrow("own access");
+    expect(mocks.updateUser).not.toHaveBeenCalled();
+  });
+});

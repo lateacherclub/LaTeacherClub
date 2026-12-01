@@ -39,3 +39,5 @@ use the editor.
 
 - Editing rights: `public.can_edit()` (admin or teacher role) gates resource/QR writes; only admin manages Drive folders and teachers via `src/lib/teachers.functions.ts` (admin creates teacher accounts server-side).
 - The platform is members-only: catalogue/verbs live under `_authenticated` and RLS `can_view()` (admin or teacher role) gates reads; teachers join via admin email invite (`/accept-invite`) and `public.members` tracks invited → pending → active.
+- Resource deletion uses the shared DeleteResourceButton in catalogue and account lists, with confirmation and the browser client under RLS; only the platform link and uploaded QR are removed, never external files.
+- Teacher access changes are admin-verified server functions: revocation removes the teacher role and blocks sign-in, while reauthorisation restores access without deleting shared resources.

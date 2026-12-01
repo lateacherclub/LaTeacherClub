@@ -7,6 +7,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
 import { inviteTeacher, listTeachers, setTeacherAccess, type MemberStatus } from "@/lib/teachers.functions";
 
 const STATUS: Record<MemberStatus, { label: string; cls: string }> = {
@@ -27,6 +28,8 @@ export function TeachersPanel() {
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState<{ email: string; link: string } | null>(null);
+  const [removeTarget, setRemoveTarget] = useState<{ id: string; email: string } | null>(null);
+  const [accessBusy, setAccessBusy] = useState(false);
   const refresh = () => qc.invalidateQueries({ queryKey: ["teachers"] });
 
   async function send(mail: string) {
@@ -64,13 +67,16 @@ export function TeachersPanel() {
   }
 
   async function access(id: string, allow: boolean, mail: string) {
-    if (!allow && !confirm(`Remove access for ${mail}?`)) return;
+    setAccessBusy(true);
     try {
       await setAccess({ data: { id, allow } });
       toast.success(allow ? `${mail} is now authorised` : "Access removed");
+      setRemoveTarget(null);
       refresh();
     } catch (err) {
       toast.error(err instanceof Error ? err.message : "Could not update access");
+    } finally {
+      setAccessBusy(false);
     }
   }
 
@@ -128,12 +134,12 @@ export function TeachersPanel() {
                 </Button>
               )}
               {(t.status === "pending" || t.status === "revoked") && (
-                <Button size="sm" variant="outline" onClick={() => access(t.user_id, true, t.email)}>
+                <Button size="sm" variant="outline" disabled={accessBusy} onClick={() => access(t.user_id, true, t.email)}>
                   <Check /> Authorise
                 </Button>
               )}
               {t.status === "active" && (
-                <Button size="sm" variant="ghost" onClick={() => access(t.user_id, false, t.email)}>
+                <Button size="sm" variant="destructive" disabled={accessBusy} onClick={() => setRemoveTarget({ id: t.user_id, email: t.email })}>
                   <UserMinus /> Remove access
                 </Button>
               )}
@@ -141,6 +147,25 @@ export function TeachersPanel() {
           </li>
         ))}
       </ul>
+      <AlertDialog open={removeTarget !== null} onOpenChange={(open) => { if (!open && !accessBusy) setRemoveTarget(null); }}>
+        <AlertDialogContent className="bg-card">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remove this teacher&apos;s access?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {removeTarget?.email} will no longer be able to access the platform. Their shared resources will remain. You can authorise them again later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={accessBusy}>Cancel</AlertDialogCancel>
+            <AlertDialogAction disabled={accessBusy} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(event) => {
+              event.preventDefault();
+              if (removeTarget) void access(removeTarget.id, false, removeTarget.email);
+            }}>
+              <UserMinus /> Remove access
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </section>
   );
 }
