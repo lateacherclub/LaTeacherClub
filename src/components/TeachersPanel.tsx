@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle } from "@/components/ui/alert-dialog";
-import { inviteTeacher, listTeachers, setTeacherAccess, type MemberStatus } from "@/lib/teachers.functions";
+import { cancelTeacherInvitation, inviteTeacher, listTeachers, setTeacherAccess, type MemberStatus } from "@/lib/teachers.functions";
 
 const STATUS: Record<MemberStatus, { label: string; cls: string }> = {
   invited: { label: "Invitation generated", cls: "bg-muted text-muted-foreground" },
@@ -24,12 +24,14 @@ export function TeachersPanel() {
   const list = useServerFn(listTeachers);
   const invite = useServerFn(inviteTeacher);
   const setAccess = useServerFn(setTeacherAccess);
+  const cancelInvitation = useServerFn(cancelTeacherInvitation);
   const { data = [] } = useQuery({ queryKey: ["teachers"], queryFn: () => list() });
   const [email, setEmail] = useState("");
   const [busy, setBusy] = useState(false);
   const [ready, setReady] = useState<{ email: string; link: string } | null>(null);
   const [removeTarget, setRemoveTarget] = useState<{ id: string; email: string } | null>(null);
   const [accessBusy, setAccessBusy] = useState(false);
+  const [cancelTarget, setCancelTarget] = useState<{ id: string; email: string } | null>(null);
   const refresh = () => qc.invalidateQueries({ queryKey: ["teachers"] });
 
   async function send(mail: string) {
@@ -44,6 +46,23 @@ export function TeachersPanel() {
       toast.error(err instanceof Error ? err.message : "Could not create the invitation");
     } finally {
       setBusy(false);
+    }
+  }
+
+  async function cancelPendingInvitation() {
+    if (!cancelTarget) return;
+    setAccessBusy(true);
+    try {
+      await cancelInvitation({ data: { id: cancelTarget.id } });
+      if (ready?.email === cancelTarget.email) setReady(null);
+      setCancelTarget(null);
+      toast.success("Invitation cancelled");
+      await refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Could not cancel the invitation");
+      void refresh();
+    } finally {
+      setAccessBusy(false);
     }
   }
 
@@ -129,9 +148,14 @@ export function TeachersPanel() {
             <div className="flex flex-wrap items-center gap-2">
               <span className={`rounded-full px-2.5 py-1 text-xs font-bold ${STATUS[t.status].cls}`}>{STATUS[t.status].label}</span>
               {t.status === "invited" && (
-                <Button size="sm" variant="ghost" disabled={busy} onClick={() => send(t.email)}>
+                <>
+                <Button size="sm" variant="ghost" disabled={busy || accessBusy} onClick={() => send(t.email)}>
                   <Mail /> New link
                 </Button>
+                <Button size="sm" variant="destructive" disabled={busy || accessBusy} onClick={() => setCancelTarget({ id: t.user_id, email: t.email })}>
+                  <X /> Cancel invitation
+                </Button>
+                </>
               )}
               {(t.status === "pending" || t.status === "revoked") && (
                 <Button size="sm" variant="outline" disabled={accessBusy} onClick={() => access(t.user_id, true, t.email)}>
@@ -162,6 +186,25 @@ export function TeachersPanel() {
               if (removeTarget) void access(removeTarget.id, false, removeTarget.email);
             }}>
               <UserMinus /> Remove access
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+      <AlertDialog open={cancelTarget !== null} onOpenChange={(open) => { if (!open && !accessBusy) setCancelTarget(null); }}>
+        <AlertDialogContent className="bg-card">
+          <AlertDialogHeader>
+            <AlertDialogTitle>Cancel this invitation?</AlertDialogTitle>
+            <AlertDialogDescription>
+              The invitation for {cancelTarget?.email} will be removed and its links will no longer work. You can send a new invitation later.
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel disabled={accessBusy}>Keep invitation</AlertDialogCancel>
+            <AlertDialogAction disabled={accessBusy} className="bg-destructive text-destructive-foreground hover:bg-destructive/90" onClick={(event) => {
+              event.preventDefault();
+              void cancelPendingInvitation();
+            }}>
+              <X /> Cancel invitation
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>

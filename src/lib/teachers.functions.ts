@@ -70,6 +70,32 @@ async function assertNotAdminTarget(admin: any, targetId: string, selfId: string
   if (data) throw new Error("The admin account cannot be changed here");
 }
 
+/** Delete only an unaccepted invitation, invalidating its outstanding authentication links. */
+export const cancelTeacherInvitation = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .inputValidator((i: unknown) => z.object({ id: z.string().uuid() }).parse(i))
+  .handler(async ({ data, context }) => {
+    const admin = await assertAdmin(context.supabase, context.userId);
+    await assertNotAdminTarget(admin, data.id, context.userId);
+    const { data: member, error } = await admin.from("members")
+      .select("status, accepted_at").eq("user_id", data.id).maybeSingle();
+    if (error) throw new Error(error.message);
+    if (!member || member.status !== "invited" || member.accepted_at) {
+      throw new Error("Only unaccepted invitations can be cancelled. Refresh the teacher list.");
+    }
+    const account = await admin.auth.admin.getUserById(data.id);
+    if (account.error) throw new Error(account.error.message);
+    if (account.data.user.email_confirmed_at) {
+      throw new Error("This teacher has already opened the invitation. Refresh the teacher list and manage their access instead.");
+    }
+    // Removing the unaccepted auth account invalidates every previously generated link.
+    const removed = await admin.auth.admin.deleteUser(data.id);
+    if (removed.error) throw new Error(removed.error.message);
+    const cleanup = await admin.from("members").delete().eq("user_id", data.id);
+    if (cleanup.error) throw new Error(cleanup.error.message);
+    return { ok: true };
+  });
+
 /** Authorise (allow=true) or revoke (allow=false). Revoking removes the teacher role and blocks sign-in. */
 export const setTeacherAccess = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
