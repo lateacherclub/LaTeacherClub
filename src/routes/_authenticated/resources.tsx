@@ -1,14 +1,12 @@
 import { MembersOnly } from "@/components/MembersOnly";
-import { useMemo } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { FolderOpen, Plus, Search } from "lucide-react";
+import { FolderOpen, Plus, Search, List, LayoutGrid, X } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { ResourceCard } from "@/components/ResourceCard";
-import { EditResourceButton } from "@/components/EditResourceButton";
-import { DeleteResourceButton } from "@/components/DeleteResourceButton";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, levelById, skillById } from "@/lib/catalog";
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
@@ -52,6 +50,16 @@ const chipActive = "border-primary bg-primary text-primary-foreground hover:bg-p
 
 function ResourcesPage() {
   const { level, skill, q } = Route.useSearch();
+  const [view, setView] = useState<"list" | "grid">("list");
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("ltc-resource-view") === "grid") setView("grid");
+    } catch { /* Storage may be disabled. */ }
+  }, []);
+  function changeView(next: "list" | "grid") {
+    setView(next);
+    try { localStorage.setItem("ltc-resource-view", next); } catch { /* Keep the current view in memory. */ }
+  }
   const navigate = useNavigate({ from: "/resources" });
   const { isEditor } = useAuth();
   const { data: resources } = useSuspenseQuery(resourcesQuery);
@@ -96,7 +104,19 @@ function ResourcesPage() {
         </div>
       </div>
 
-      <div className="mt-8 space-y-5 rounded-3xl border border-primary/30 bg-card p-5">
+      <div className="mt-8 space-y-4 border-y border-border py-5">
+        <div className="flex flex-wrap items-center gap-3">
+          <label className="relative block min-w-0 flex-1 basis-64">
+            <span className="sr-only">Search resources</span>
+            <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Input value={q ?? ""} placeholder="Search by title or description…" className="h-11 bg-card pl-10 pr-11" onChange={(e) => navigate({ search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })} />
+            {q && <Button size="icon" variant="ghost" className="absolute right-1 top-1/2 size-9 -translate-y-1/2" aria-label="Clear search" title="Clear search" onClick={() => navigate({ search: (p) => ({ ...p, q: undefined }), replace: true })}><X /></Button>}
+          </label>
+          <div className="flex shrink-0 gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label="Resource view">
+            <Button size="icon" variant={view === "list" ? "secondary" : "ghost"} className="rounded-md" aria-label="List view" title="List view" aria-pressed={view === "list"} onClick={() => changeView("list")}><List /></Button>
+            <Button size="icon" variant={view === "grid" ? "secondary" : "ghost"} className="rounded-md" aria-label="Grid view" title="Grid view" aria-pressed={view === "grid"} onClick={() => changeView("grid")}><LayoutGrid /></Button>
+          </div>
+        </div>
         <div>
           <p className="mb-2 font-serif text-xs uppercase tracking-wider text-muted-foreground">Level</p>
           <div className="flex flex-wrap gap-2">
@@ -123,20 +143,13 @@ function ResourcesPage() {
             ))}
           </div>
         </div>
-        <label className="relative block">
-          <Search className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
-          <Input
-            defaultValue={q ?? ""}
-            placeholder="Search by title or description…"
-            className="h-11 rounded-full bg-background pl-10"
-            onChange={(e) => navigate({ search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })}
-          />
-        </label>
+
       </div>
 
-      <p className="mt-6 text-sm text-muted-foreground">
-        {filtered.length} {filtered.length === 1 ? "resource" : "resources"}
-      </p>
+      <div className="mt-5 flex min-h-9 items-center justify-between gap-3">
+        <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "resource" : "resources"}</p>
+        {(level || skill || q) && <Button variant="ghost" size="sm" onClick={() => navigate({ search: {}, replace: true })}><X /> Clear filters</Button>}
+      </div>
 
       {filtered.length === 0 ? (
         <div className="mt-4 rounded-3xl border border-dashed border-primary/40 p-10 text-center">
@@ -146,17 +159,8 @@ function ResourcesPage() {
           </p>
         </div>
       ) : (
-        <div className="mt-4 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {filtered.map((r) => (
-            <ResourceCard key={r.id} resource={r} actions={
-                isEditor ? (
-                  <>
-                    <EditResourceButton resource={r} />
-                    <DeleteResourceButton resource={r} />
-                  </>
-                ) : undefined
-              } />
-          ))}
+        <div className={cn("mt-3", view === "list" ? "overflow-hidden rounded-lg border border-border" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3")}>
+          {filtered.map((r) => <ResourceCard key={r.id} resource={r} layout={view} editable={isEditor} />)}
         </div>
       )}
     </div>

@@ -5,13 +5,20 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { AddLinkForm } from "./AddLinkForm";
 import type { ResourceRow } from "@/lib/queries";
 
-export function EditResourceButton({ resource }: { resource: ResourceRow }) {
-  const [open, setOpen] = useState(false);
+export function EditResourceButton({ resource, open: controlledOpen, onOpenChange, hideTrigger = false }: {
+  resource: ResourceRow;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   return (
     <>
-      <Button size="sm" variant="outline" onClick={() => setOpen(true)} aria-label={`Edit ${resource.title}`}>
+      {!hideTrigger && <Button size="sm" variant="outline" onClick={() => setOpen(true)} aria-label={`Edit ${resource.title}`}>
         <Pencil /> Edit
-      </Button>
+      </Button>}
       <Dialog open={open} onOpenChange={setOpen}>
         <DialogContent className="max-h-[90vh] max-w-2xl overflow-y-auto bg-card">
           <DialogHeader>

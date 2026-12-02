@@ -42,3 +42,5 @@ use the editor.
 - Resource deletion uses the shared DeleteResourceButton in catalogue and account lists, with confirmation and the browser client under RLS; only the platform link and uploaded QR are removed, never external files.
 - Teacher access changes are admin-verified server functions: revocation removes the teacher role and blocks sign-in, while reauthorisation restores access without deleting shared resources.
 - Invitation cancellation is admin-verified and deletes only an unaccepted, unconfirmed invite account and its member row, invalidating old links without touching registered teachers or resources.
+
+- Catalogue list and grid layouts share ResourceCard and the existing edit/delete dialogs; keep dialogs outside dropdown content so closing the menu does not unmount them.

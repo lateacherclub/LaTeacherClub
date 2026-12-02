@@ -18,9 +18,16 @@ import { QR_BUCKET } from "@/lib/qr-upload";
 import { resourcesQuery, type ResourceRow } from "@/lib/queries";
 
 /** Any editor (admin or teacher) can delete a link; RLS can_edit() enforces it. */
-export function DeleteResourceButton({ resource }: { resource: ResourceRow }) {
+export function DeleteResourceButton({ resource, open: controlledOpen, onOpenChange, hideTrigger = false }: {
+  resource: ResourceRow;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  hideTrigger?: boolean;
+}) {
   const queryClient = useQueryClient();
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const [busy, setBusy] = useState(false);
 
   async function remove() {
@@ -44,9 +51,9 @@ export function DeleteResourceButton({ resource }: { resource: ResourceRow }) {
 
   return (
     <>
-      <Button size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`Delete ${resource.title}`}>
+      {!hideTrigger && <Button size="sm" variant="ghost" onClick={() => setOpen(true)} aria-label={`Delete ${resource.title}`}>
         <Trash2 /> Delete
-      </Button>
+      </Button>}
       <AlertDialog open={open} onOpenChange={setOpen}>
         <AlertDialogContent className="bg-card">
           <AlertDialogHeader>
