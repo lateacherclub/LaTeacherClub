@@ -87,7 +87,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "apple-mobile-web-app-title", content: "Teacher Club" },
       { charSet: "utf-8" },
       { name: "viewport", content: "width=device-width, initial-scale=1" },
-      { title: "La Teacher Club · Resources for English teachers" },
+      { title: "La Teacher Club · English Teachers Collective" },
       { name: "description", content: "English teaching resources by Cambridge level and skill: Canva, Drive and irregular verbs practice." },
       { name: "author", content: "La Teacher Club" },
       { property: "og:title", content: "La Teacher Club · Resources for English teachers" },

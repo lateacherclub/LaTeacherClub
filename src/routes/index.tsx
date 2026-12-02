@@ -12,7 +12,7 @@ import { LEVELS, MAIN_DRIVE_URL, SKILLS, type Level } from "@/lib/catalog";
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "La Teacher Club · English teaching resources by Cambridge level" },
+      { title: "La Teacher Club · English Teachers Collective" },
       {
         name: "description",
         content:
