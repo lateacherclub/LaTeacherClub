@@ -1,4 +1,11 @@
 # Requested changes
+- [ ] Add and verify classroom projection with large QR, safe Canva preview, fullscreen controls and a shared classroom timer.
+
+## Later phases (deferred by the user)
+- Announcements and resource requests, followed by New badges and global search.
+- Topic/grammar tags and teaching tips last; review the existing description field first.
+
+## Completed
 - [x] Add Copy link with feedback, Newest/A–Z sorting, and per-account locally saved resources; verified with the signed-in catalogue, clipboard readback, saved/unsaved persistence after reload, search, grid actions, and 535px/390px layouts. All 32 tests pass; build OK.
 - [x] Add and verify admin-only cancellation of unaccepted invitations: confirmation/keep, removal after reload, and rejection of the old link checked end-to-end with a disposable invitation; all 27 tests pass.
 - [x] Verify resource deletion from the catalogue and My account, including cancellation and keeping external files untouched.
