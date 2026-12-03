@@ -2,14 +2,17 @@ import { MembersOnly } from "@/components/MembersOnly";
 import { useEffect, useMemo, useState } from "react";
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { useSuspenseQuery } from "@tanstack/react-query";
-import { FolderOpen, Plus, Search, List, LayoutGrid, X } from "lucide-react";
+import { FolderOpen, Plus, Search, List, LayoutGrid, X, Bookmark } from "lucide-react";
+import { toast } from "sonner";
 import { useAuth } from "@/hooks/use-auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
 import { ResourceCard } from "@/components/ResourceCard";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, levelById, skillById } from "@/lib/catalog";
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
+import { readSavedResources, savedResourcesKey, sortResources, toggleSavedResource, type ResourceSort } from "@/lib/resource-browsing";
 
 type Search = { level?: string | undefined; skill?: string | undefined; q?: string | undefined };
 
@@ -51,6 +54,9 @@ const chipActive = "border-primary bg-primary text-primary-foreground hover:bg-p
 function ResourcesPage() {
   const { level, skill, q } = Route.useSearch();
   const [view, setView] = useState<"list" | "grid">("list");
+  const [sort, setSort] = useState<ResourceSort>("newest");
+  const [savedOnly, setSavedOnly] = useState(false);
+  const [savedState, setSavedState] = useState<{ userId: string; ids: string[] } | null>(null);
   useEffect(() => {
     try {
       if (localStorage.getItem("ltc-resource-view") === "grid") setView("grid");
@@ -61,19 +67,42 @@ function ResourcesPage() {
     try { localStorage.setItem("ltc-resource-view", next); } catch { /* Keep the current view in memory. */ }
   }
   const navigate = useNavigate({ from: "/resources" });
-  const { isEditor } = useAuth();
+  const { isEditor, session } = useAuth();
+  const userId = session?.user.id;
+  const savedIds = savedState?.userId === userId ? savedState?.ids ?? [] : [];
+  useEffect(() => {
+    if (!userId) return;
+    const key = savedResourcesKey(userId);
+    function loadSaved() {
+      try { setSavedState({ userId: userId ?? "", ids: readSavedResources(localStorage.getItem(key)) }); }
+      catch { setSavedState({ userId: userId ?? "", ids: [] }); }
+    }
+    loadSaved();
+    function onStorage(event: StorageEvent) { if (event.key === key || event.key === null) loadSaved(); }
+    window.addEventListener("storage", onStorage);
+    return () => window.removeEventListener("storage", onStorage);
+  }, [userId]);
+
+  function toggleSaved(id: string) {
+    if (!userId) return;
+    const next = toggleSavedResource(savedIds, id);
+    setSavedState({ userId, ids: next });
+    try { localStorage.setItem(savedResourcesKey(userId), JSON.stringify(next)); }
+    catch { toast.error("Saved for this visit only. Browser storage is unavailable."); }
+  }
   const { data: resources } = useSuspenseQuery(resourcesQuery);
   const { data: folders } = useSuspenseQuery(levelFoldersQuery);
 
   const filtered = useMemo(() => {
     const needle = (q ?? "").toLowerCase().trim();
-    return resources.filter(
+    return sortResources(resources.filter(
       (r) =>
         (!level || r.levels.includes(level)) &&
         (!skill || r.skills.includes(skill)) &&
+        (!savedOnly || savedIds.includes(r.id)) &&
         (!needle || `${r.title} ${r.description}`.toLowerCase().includes(needle)),
-    );
-  }, [resources, level, skill, q]);
+    ), sort);
+  }, [resources, level, skill, q, savedOnly, savedIds, sort]);
 
   const levelInfo = level ? levelById(level) : undefined;
   const levelFolder = level ? folders.find((f) => f.level === level)?.drive_url : undefined;
@@ -112,6 +141,13 @@ function ResourcesPage() {
             <Input value={q ?? ""} placeholder="Search by title or description…" className="h-11 bg-card pl-10 pr-11" onChange={(e) => navigate({ search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })} />
             {q && <Button size="icon" variant="ghost" className="absolute right-1 top-1/2 size-9 -translate-y-1/2" aria-label="Clear search" title="Clear search" onClick={() => navigate({ search: (p) => ({ ...p, q: undefined }), replace: true })}><X /></Button>}
           </label>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground">Sort by</span>
+            <Select value={sort} onValueChange={(value) => setSort(value === "title" ? "title" : "newest")}>
+              <SelectTrigger aria-label="Sort by" className="h-11 w-36 bg-card"><SelectValue /></SelectTrigger>
+              <SelectContent><SelectItem value="newest">Newest</SelectItem><SelectItem value="title">Title (A–Z)</SelectItem></SelectContent>
+            </Select>
+          </div>
           <div className="flex shrink-0 gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label="Resource view">
             <Button size="icon" variant={view === "list" ? "secondary" : "ghost"} className="rounded-md" aria-label="List view" title="List view" aria-pressed={view === "list"} onClick={() => changeView("list")}><List /></Button>
             <Button size="icon" variant={view === "grid" ? "secondary" : "ghost"} className="rounded-md" aria-label="Grid view" title="Grid view" aria-pressed={view === "grid"} onClick={() => changeView("grid")}><LayoutGrid /></Button>
@@ -146,21 +182,27 @@ function ResourcesPage() {
 
       </div>
 
-      <div className="mt-5 flex min-h-9 items-center justify-between gap-3">
-        <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "resource" : "resources"}</p>
-        {(level || skill || q) && <Button variant="ghost" size="sm" onClick={() => navigate({ search: {}, replace: true })}><X /> Clear filters</Button>}
+      <div className="mt-5 flex min-h-9 flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex gap-1 rounded-lg border border-border bg-card p-1" role="group" aria-label="Resource collection">
+            <Button variant={!savedOnly ? "secondary" : "ghost"} size="sm" aria-pressed={!savedOnly} onClick={() => setSavedOnly(false)}>All resources</Button>
+            <Button variant={savedOnly ? "secondary" : "ghost"} size="sm" aria-pressed={savedOnly} onClick={() => setSavedOnly(true)}><Bookmark /> Saved</Button>
+          </div>
+          <p className="text-sm text-muted-foreground">{filtered.length} {filtered.length === 1 ? "resource" : "resources"}</p>
+        </div>
+        {(level || skill || q || savedOnly) && <Button variant="ghost" size="sm" onClick={() => { setSavedOnly(false); void navigate({ search: {}, replace: true }); }}><X /> Clear filters</Button>}
       </div>
 
       {filtered.length === 0 ? (
         <div className="mt-4 rounded-3xl border border-dashed border-primary/40 p-10 text-center">
-          <h2 className="text-2xl font-bold text-foreground">No resources here yet</h2>
+          <h2 className="text-2xl font-bold text-foreground">{savedOnly ? "No saved resources found" : "No resources here yet"}</h2>
           <p className="mx-auto mt-2 max-w-md text-muted-foreground">
-            Try another level or skill, or open the Google Drive folder to see all the files.
+            {savedOnly ? "Your saved collection is empty for these filters." : "Try another level or skill, or open the Google Drive folder to see all the files."}
           </p>
         </div>
       ) : (
         <div className={cn("mt-3", view === "list" ? "overflow-hidden rounded-lg border border-border" : "grid gap-4 sm:grid-cols-2 lg:grid-cols-3")}>
-          {filtered.map((r) => <ResourceCard key={r.id} resource={r} layout={view} editable={isEditor} />)}
+          {filtered.map((r) => <ResourceCard key={r.id} resource={r} layout={view} editable={isEditor} saved={savedIds.includes(r.id)} onToggleSaved={() => toggleSaved(r.id)} />)}
         </div>
       )}
     </div>

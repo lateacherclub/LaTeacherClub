@@ -44,3 +44,4 @@ use the editor.
 - Invitation cancellation is admin-verified and deletes only an unaccepted, unconfirmed invite account and its member row, invalidating old links without touching registered teachers or resources.
 
 - Catalogue list and grid layouts share ResourceCard and the existing edit/delete dialogs; keep dialogs outside dropdown content so closing the menu does not unmount them.
+- Catalogue sorting and saved-ID parsing use resource-browsing helpers; bookmarks persist locally under user-scoped keys and load after hydration to avoid sharing favourites between accounts on one browser.
