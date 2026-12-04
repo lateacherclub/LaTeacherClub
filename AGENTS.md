@@ -46,3 +46,5 @@ use the editor.
 - Catalogue list and grid layouts share ResourceCard and the existing edit/delete dialogs; keep dialogs outside dropdown content so closing the menu does not unmount them.
 - Catalogue sorting and saved-ID parsing use resource-browsing helpers; bookmarks persist locally under user-scoped keys and load after hydration to avoid sharing favourites between accounts on one browser.
 - Classroom tools share a root timer provider with wall-clock deadlines so countdowns survive navigation and delayed browser ticks; projection stays in a focus-trapped portal and embeds only view-only Canva links, preserving original class links in external tabs.
+
+- Club data uses browser queries under the authenticated layout; announcements are admin-managed, requests/replies are member-shared with owner/admin moderation enforced by RLS. Keep news on Home member-only and never expose member email addresses in posts.

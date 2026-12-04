@@ -2,6 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowRight, FolderOpen, Presentation } from "lucide-react";
 import { SKILL_ICONS } from "@/lib/skill-icons";
 import { Button } from "@/components/ui/button";
+import { ClubUpdates } from "@/components/ClubUpdates";
 import { Logo } from "@/components/Logo";
 import { IconRow } from "@/components/SiteFooter";
 import { InstallPlatform } from "@/components/InstallPlatform";
@@ -87,6 +88,8 @@ function Index() {
         </div>
         <IconRow className="mt-14" />
       </section>
+
+      <ClubUpdates />
 
       {/* Levels */}
       <section className="mx-auto max-w-6xl px-5 py-12">

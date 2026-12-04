@@ -30,6 +30,7 @@ export function SiteHeader() {
           <Link to="/resources" className={navLink} activeProps={{ className: "bg-accent text-primary" }}>
             Resources
           </Link>
+          {isEditor && <Link to="/club" className={navLink} activeProps={{ className: "bg-accent text-primary" }}>The Club</Link>}
           <Link to="/verbs" className={navLink} activeProps={{ className: "bg-accent text-primary" }}>
             Irregular verbs
           </Link>

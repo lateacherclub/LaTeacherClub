@@ -36,6 +36,13 @@
       "when": 1795255063290,
       "tag": "0004_private_platform_invites",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796414242103,
+      "tag": "0005_club_announcements_and_requests",
+      "breakpoints": true
     }
   ]
 }
