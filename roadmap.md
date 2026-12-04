@@ -1,5 +1,5 @@
 # Requested changes
-- [ ] Add and verify classroom projection with large QR, safe Canva preview, fullscreen controls and a shared classroom timer.
+- [x] Add classroom projection with large QR, optional view-only Canva embed, fullscreen controls and shared timer; verified signed-in QR/project entry, fullscreen/close, countdown completion/pause/reset and simultaneous QR+timer at 743px, plus 1280px/390px layouts. All 37 tests pass; build OK. Existing resources have no embeddable view-only Canva URL, so external Canva rendering remains unverified.
 
 ## Later phases (deferred by the user)
 - Announcements and resource requests, followed by New badges and global search.

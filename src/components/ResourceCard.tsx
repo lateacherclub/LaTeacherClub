@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ExternalLink, Eye, FolderOpen, Link2, Presentation, Users, MoreHorizontal, Pencil, Trash2, Copy, Bookmark } from "lucide-react";
+import { ExternalLink, Eye, FolderOpen, Link2, Presentation, Users, MoreHorizontal, Pencil, Trash2, Copy, Bookmark, Monitor } from "lucide-react";
 import { toast } from "sonner";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
 import { Button } from "@/components/ui/button";
@@ -9,6 +9,7 @@ import { DropdownMenu, DropdownMenuTrigger, DropdownMenuContent, DropdownMenuIte
 import { EditResourceButton } from "./EditResourceButton";
 import { DeleteResourceButton } from "./DeleteResourceButton";
 import { QrDialog } from "./QrDialog";
+import { ClassroomProjector } from "./ClassroomProjector";
 import { levelById, publicUrl, skillById, toCanvaEmbedUrl } from "@/lib/catalog";
 import type { ResourceRow } from "@/lib/queries";
 
@@ -29,6 +30,7 @@ export function ResourceCard({ resource, actions, layout = "grid", editable = fa
   const [action, setAction] = useState<"edit" | "delete" | null>(null);
   const list = layout === "list";
   const [preview, setPreview] = useState(false);
+  const [project, setProject] = useState(false);
   const levels = resource.levels.map(levelById).filter((l) => l !== undefined);
   const skills = resource.skills.map(skillById).filter((s) => s !== undefined);
   const kind = (resource.kind in KIND_META ? resource.kind : "other") as keyof typeof KIND_META;
@@ -67,11 +69,12 @@ export function ResourceCard({ resource, actions, layout = "grid", editable = fa
         </div>
         <p className="break-words text-xs text-muted-foreground">{skills.map((skill) => skill.name).join(" · ")}</p>
       </div>
-      <div className={cn("flex shrink-0 items-center gap-2", list ? "md:col-start-2 md:row-start-1 md:row-span-2 lg:col-start-auto lg:row-start-auto lg:row-span-1" : "mt-auto pt-1")}>
+      <div className={cn("flex shrink-0 flex-wrap items-center gap-2", list ? "md:col-start-2 md:row-start-1 md:row-span-2 lg:col-start-auto lg:row-start-auto lg:row-span-1" : "mt-auto pt-1")}>
         <Button asChild size="sm" variant="default">
           <a href={url} target="_blank" rel="noreferrer" aria-label={`Open ${resource.title}`}><ExternalLink /> Open</a>
         </Button>
-        <QrDialog url={url} title={resource.title} qrPath={resource.qr_image_url} />
+        <Button size="icon" variant="outline" aria-label={`Project ${resource.title}`} title="Project in classroom" onClick={() => setProject(true)}><Monitor /></Button>
+        <QrDialog url={url} title={resource.title} qrPath={resource.qr_image_url} onProject={() => setProject(true)} />
         {onToggleSaved && <TooltipProvider delayDuration={300}><Tooltip>
           <TooltipTrigger asChild>
             <Button size="icon" variant="ghost" className={cn("size-8", saved && "text-primary")} aria-label={`${saved ? "Unsave" : "Save"} ${resource.title}`} aria-pressed={saved} onClick={onToggleSaved}>
@@ -94,6 +97,7 @@ export function ResourceCard({ resource, actions, layout = "grid", editable = fa
         </DropdownMenu>
         {actions}
       </div>
+      <ClassroomProjector open={project} onOpenChange={setProject} url={url} title={resource.title} qrPath={resource.qr_image_url} embed={embed} />
       {editable && <>
         <EditResourceButton resource={resource} hideTrigger open={action === "edit"} onOpenChange={(open) => setAction(open ? "edit" : null)} />
         <DeleteResourceButton resource={resource} hideTrigger open={action === "delete"} onOpenChange={(open) => setAction(open ? "delete" : null)} />

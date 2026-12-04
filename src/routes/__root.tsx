@@ -15,6 +15,7 @@ import { Toaster } from "@/components/ui/sonner";
 import { AuthProvider } from "@/hooks/use-auth";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
+import { ClassroomTimerProvider } from "@/components/ClassroomTimer";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
 function NotFoundComponent() {
@@ -137,6 +138,7 @@ function RootComponent() {
   return (
     <QueryClientProvider client={queryClient}>
       <AuthProvider>
+        <ClassroomTimerProvider>
         <div className="flex min-h-screen flex-col">
           <SiteHeader />
           <main className="flex-1">
@@ -146,6 +148,7 @@ function RootComponent() {
           <SiteFooter />
         </div>
         <Toaster />
+        </ClassroomTimerProvider>
       </AuthProvider>
     </QueryClientProvider>
   );

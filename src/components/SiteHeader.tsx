@@ -3,6 +3,7 @@ import { FolderOpen, Lock, Plus } from "lucide-react";
 import { Logo } from "./Logo";
 import { MAIN_DRIVE_URL } from "@/lib/catalog";
 import { useAuth } from "@/hooks/use-auth";
+import { ClassroomTimerButton } from "./ClassroomTimer";
 
 const navLink =
   "rounded-full px-3 py-1.5 text-sm font-semibold text-foreground/80 transition-colors hover:bg-accent hover:text-primary";
@@ -22,6 +23,7 @@ export function SiteHeader() {
           </span>
         </Link>
         <nav className="ml-auto flex flex-wrap items-center gap-1">
+          {isEditor && <ClassroomTimerButton />}
           <Link to="/" className={navLink} activeProps={{ className: "bg-accent text-primary" }} activeOptions={{ exact: true }}>
             Home
           </Link>

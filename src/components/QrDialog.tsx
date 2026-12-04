@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Download, QrCode } from "lucide-react";
+import { Download, QrCode, Monitor } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/components/ui/dialog";
 import { downloadDataUrl, makeQrDataUrl, slugify } from "@/lib/qr";
@@ -15,7 +15,7 @@ async function blobToDataUrl(blob: Blob) {
 }
 
 /** Shows the uploaded QR image when there is one, otherwise generates a QR for the link. */
-export function QrDialog({ url, title, qrPath }: { url: string; title: string; qrPath?: string | null }) {
+export function QrDialog({ url, title, qrPath, onProject }: { url: string; title: string; qrPath?: string | null; onProject?: () => void }) {
   const [open, setOpen] = useState(false);
   const [dataUrl, setDataUrl] = useState<string | null>(null);
   const [ext, setExt] = useState("png");
@@ -67,6 +67,7 @@ export function QrDialog({ url, title, qrPath }: { url: string; title: string; q
           )}
         </div>
         <p className="break-all text-xs text-muted-foreground">{url}</p>
+        {onProject && <Button variant="outline" onClick={() => { setOpen(false); onProject(); }}><Monitor /> Project in classroom</Button>}
         <Button
           variant="popPrimary"
           disabled={!dataUrl}
