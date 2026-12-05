@@ -111,10 +111,12 @@ function PostEditor({
     >
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] overflow-y-auto">
         <DialogTitle>
-          {post ? "Edit" : "New"} {board === "announcements" ? "announcement" : "request"}
+          {board === "announcements"
+            ? post ? "Edit announcement" : "New announcement"
+            : post ? "Edit question or request" : "Ask or request"}
         </DialogTitle>
         <DialogDescription>
-          {board === "announcements" ? "Club news" : "Resource wishlist"}
+          {board === "announcements" ? "Club news" : "Requests & Questions"}
         </DialogDescription>
         <form
           className="space-y-4"
@@ -136,6 +138,7 @@ function PostEditor({
             </label>
             <Input
               id="club-title"
+              placeholder={board === "requests" ? "Speaking game for B1 conditionals" : undefined}
               required
               maxLength={160}
               value={title}
@@ -148,6 +151,7 @@ function PostEditor({
             </label>
             <Textarea
               id="club-body"
+              placeholder={board === "requests" ? "I'm looking for a warmer to practise Past Continuous. Does anyone have an activity to share?" : undefined}
               required
               maxLength={5000}
               rows={6}
@@ -185,7 +189,7 @@ function RequestDiscussion({ request, close }: { request: ResourceRequest; close
         <DialogTitle className="break-words pr-6 leading-normal">{request.title}</DialogTitle>
         <DialogDescription>
           {date(request.created_at)} ·{" "}
-          {request.status === "fulfilled" ? "Fulfilled" : "Open request"}
+          {request.status === "fulfilled" ? "Answered / Fulfilled" : "Open"}
         </DialogDescription>
         <p className="whitespace-pre-wrap break-words text-sm">{request.body}</p>
         <h3 className="border-t border-border pt-4 font-bold">Replies</h3>
@@ -272,7 +276,7 @@ export function ClubBoard() {
         {(board === "requests" || isAdmin) && (
           <Button onClick={() => setEditor({ post: null, board })}>
             <Plus />
-            {board === "announcements" ? "New announcement" : "New request"}
+            {board === "announcements" ? "New announcement" : "Ask or request"}
           </Button>
         )}
       </div>
@@ -290,7 +294,7 @@ export function ClubBoard() {
           onClick={() => setBoard("requests")}
         >
           <MessageSquare />
-          Resource requests
+          Requests & Questions
         </Button>
         {board === "requests" && (
           <label className="ml-auto flex items-center gap-2 text-sm">
@@ -304,9 +308,14 @@ export function ClubBoard() {
           </label>
         )}
       </div>
+      {board === "requests" && (
+        <p className="mt-4 text-sm leading-relaxed text-muted-foreground">
+          Looking for materials, activity ideas, or advice? Ask your fellow teachers here.
+        </p>
+      )}
       {posts.length === 0 ? (
         <p className="py-12 text-center text-muted-foreground">
-          {board === "announcements" ? "No announcements yet." : "No requests here yet."}
+          {board === "announcements" ? "No announcements yet." : "No questions or requests yet."}
         </p>
       ) : (
         posts.map((post) => {
@@ -330,7 +339,7 @@ export function ClubBoard() {
                 </span>
                 {request && (
                   <span className={request.status === "fulfilled" ? "text-racing" : "text-primary"}>
-                    · {request.status === "fulfilled" ? "Fulfilled" : "Open"}
+                    · {request.status === "fulfilled" ? "Answered / Fulfilled" : "Open"}
                   </span>
                 )}
               </div>
@@ -362,7 +371,7 @@ export function ClubBoard() {
                         }
                       >
                         <Check />
-                        {request.status === "open" ? "Mark fulfilled" : "Reopen"}
+                        {request.status === "open" ? "Mark answered / fulfilled" : "Reopen"}
                       </Button>
                     )}
                     <Button
