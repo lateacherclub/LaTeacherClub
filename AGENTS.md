@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Home practice, header irregular verbs and installation links share `VERBS_APP_URL` from `InstallVerbsApp`; open the official published app in a new tab to avoid maintaining a duplicate game for these entry points.
 - Catalogue reads use the browser client in `src/lib/queries.ts` (RLS as the signed-in member).
 - Roles live in `public.user_roles`; a trigger makes the first account ever created the admin. Never derive admin from user metadata.
 - Canva links are normalised to `/view` via `publicUrl` both when saving and when displaying, unless `keep_original_link` is set (class links students work in).

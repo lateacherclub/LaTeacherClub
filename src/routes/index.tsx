@@ -6,7 +6,7 @@ import { ClubUpdates } from "@/components/ClubUpdates";
 import { Logo } from "@/components/Logo";
 import { IconRow } from "@/components/SiteFooter";
 import { InstallPlatform } from "@/components/InstallPlatform";
-import { InstallVerbsApp } from "@/components/InstallVerbsApp";
+import { InstallVerbsApp, VERBS_APP_URL } from "@/components/InstallVerbsApp";
 import verbsLogo from "@/assets/learn-your-irregulars-logo.png.asset.json";
 import { LEVELS, MAIN_DRIVE_URL, SKILLS, type Level } from "@/lib/catalog";
 
@@ -165,7 +165,7 @@ function Index() {
           </p>
           <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button asChild size="lg" variant="pop">
-              <Link to="/verbs">▶ Start practising</Link>
+              <a href={VERBS_APP_URL} target="_blank" rel="noopener noreferrer">▶ Start practising</a>
             </Button>
             <InstallVerbsApp variant="secondary" />
           </div>
