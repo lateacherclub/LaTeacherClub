@@ -1,9 +1,65 @@
 import { useQuery } from "@tanstack/react-query";
 import { Link } from "@tanstack/react-router";
-import { ArrowRight, Megaphone, MessageSquare } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { ArrowRight, ChevronUp, Ellipsis, Megaphone, MessageSquare } from "lucide-react";
 import { useAuth } from "@/hooks/use-auth";
-import { announcementsQuery } from "@/lib/club";
+import { announcementsQuery, type Announcement } from "@/lib/club";
 import { Button } from "@/components/ui/button";
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/components/ui/tooltip";
+
+function AnnouncementPreview({ post }: { post: Announcement }) {
+  const [expanded, setExpanded] = useState(false);
+  const [truncated, setTruncated] = useState(false);
+  const bodyRef = useRef<HTMLParagraphElement>(null);
+  const bodyId = useId();
+
+  useEffect(() => {
+    const body = bodyRef.current;
+    if (!body || expanded) return;
+    const measure = () => setTruncated(body.scrollHeight > body.clientHeight + 1);
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(body);
+    return () => observer.disconnect();
+  }, [post.body, expanded]);
+
+  const label = expanded ? "Show less" : "Read full announcement";
+  return (
+    <article className="border-b border-border/50 py-4">
+      <p className="text-xs text-muted-foreground">
+        {new Date(post.created_at).toLocaleDateString("en-GB")}
+      </p>
+      <h3 className="mt-1 break-words text-lg font-bold">{post.title}</h3>
+      <p
+        ref={bodyRef}
+        id={bodyId}
+        className={`mt-1 whitespace-pre-wrap break-words text-sm text-muted-foreground ${expanded ? "" : "line-clamp-2"}`}
+      >
+        {post.body}
+      </p>
+      {(truncated || expanded) && (
+        <TooltipProvider>
+          <Tooltip>
+            <TooltipTrigger asChild>
+              <Button
+                variant="ghost"
+                size="icon"
+                className="mt-1 text-primary"
+                aria-label={label}
+                aria-expanded={expanded}
+                aria-controls={bodyId}
+                onClick={() => setExpanded((value) => !value)}
+              >
+                {expanded ? <ChevronUp /> : <Ellipsis />}
+              </Button>
+            </TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
+          </Tooltip>
+        </TooltipProvider>
+      )}
+    </article>
+  );
+}
 
 export function ClubUpdates() {
   const { isEditor, session } = useAuth();
@@ -29,15 +85,7 @@ export function ClubUpdates() {
         <p className="py-4 text-sm text-muted-foreground">Club news could not be loaded.</p>
       ) : data?.length ? (
         data.slice(0, 2).map((post) => (
-          <article key={post.id} className="border-b border-border/50 py-4">
-            <p className="text-xs text-muted-foreground">
-              {new Date(post.created_at).toLocaleDateString("en-GB")}
-            </p>
-            <h3 className="mt-1 break-words text-lg font-bold">{post.title}</h3>
-            <p className="mt-1 line-clamp-2 whitespace-pre-wrap break-words text-sm text-muted-foreground">
-              {post.body}
-            </p>
-          </article>
+          <AnnouncementPreview key={post.id} post={post} />
         ))
       ) : (
         <p className="py-4 text-sm text-muted-foreground">No announcements yet.</p>
