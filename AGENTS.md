@@ -30,6 +30,7 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Project rules
+- Optional topic/grammar tags live on resources and share existing RLS; resource-tags helpers normalise tags and search them alongside titles/descriptions to keep form and catalogue behavior consistent.
 - Home practice, header irregular verbs and installation links share `VERBS_APP_URL` from `InstallVerbsApp`; open the official published app in a new tab to avoid maintaining a duplicate game for these entry points.
 - Catalogue reads use the browser client in `src/lib/queries.ts` (RLS as the signed-in member).
 - Roles live in `public.user_roles`; a trigger makes the first account ever created the admin. Never derive admin from user metadata.

@@ -13,6 +13,7 @@ import { LEVELS, MAIN_DRIVE_URL, SKILLS, levelById, skillById } from "@/lib/cata
 import { levelFoldersQuery, resourcesQuery } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { readSavedResources, savedResourcesKey, sortResources, toggleSavedResource, type ResourceSort } from "@/lib/resource-browsing";
+import { matchesResourceSearch } from "@/lib/resource-tags";
 
 type Search = { level?: string | undefined; skill?: string | undefined; q?: string | undefined };
 
@@ -32,10 +33,10 @@ export const Route = createFileRoute("/_authenticated/resources")({
       { title: "Resource catalogue · La Teacher Club" },
       {
         name: "description",
-        content: "Filter English teaching resources by Cambridge level and skill. Open Canva presentations and download their QR codes.",
+        content: "Find English teaching resources by Cambridge level, skill, topic and grammar. Open Canva presentations and download their QR codes.",
       },
       { property: "og:title", content: "Resource catalogue · La Teacher Club" },
-      { property: "og:description", content: "English teaching resources by Cambridge level and skill, with Canva links and QR codes." },
+      { property: "og:description", content: "English teaching resources by Cambridge level, skill, topic and grammar, with Canva links and QR codes." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -94,13 +95,12 @@ function ResourcesPage() {
   const { data: folders } = useSuspenseQuery(levelFoldersQuery);
 
   const filtered = useMemo(() => {
-    const needle = (q ?? "").toLowerCase().trim();
     return sortResources(resources.filter(
       (r) =>
         (!level || r.levels.includes(level)) &&
         (!skill || r.skills.includes(skill)) &&
         (!savedOnly || savedIds.includes(r.id)) &&
-        (!needle || `${r.title} ${r.description}`.toLowerCase().includes(needle)),
+        matchesResourceSearch(r, q ?? ""),
     ), sort);
   }, [resources, level, skill, q, savedOnly, savedIds, sort]);
 
@@ -138,7 +138,7 @@ function ResourcesPage() {
           <label className="relative block min-w-0 flex-1 basis-64">
             <span className="sr-only">Search resources</span>
             <Search className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground" />
-            <Input value={q ?? ""} placeholder="Search by title or description…" className="h-11 bg-card pl-10 pr-11" onChange={(e) => navigate({ search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })} />
+            <Input value={q ?? ""} placeholder="Search titles, topics or grammar…" className="h-11 bg-card pl-10 pr-11" onChange={(e) => navigate({ search: (p) => ({ ...p, q: e.target.value || undefined }), replace: true })} />
             {q && <Button size="icon" variant="ghost" className="absolute right-1 top-1/2 size-9 -translate-y-1/2" aria-label="Clear search" title="Clear search" onClick={() => navigate({ search: (p) => ({ ...p, q: undefined }), replace: true })}><X /></Button>}
           </label>
           <div className="flex items-center gap-2">

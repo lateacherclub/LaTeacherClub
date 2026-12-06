@@ -43,6 +43,13 @@
       "when": 1796414242103,
       "tag": "0005_club_announcements_and_requests",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796587977259,
+      "tag": "0006_resource_topic_grammar_tags",
+      "breakpoints": true
     }
   ]
 }

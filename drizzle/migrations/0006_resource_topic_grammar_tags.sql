@@ -1,0 +1,2 @@
+ALTER TABLE public.resources ADD COLUMN tags text[] NOT NULL DEFAULT '{}'::text[];
+COMMENT ON COLUMN public.resources.tags IS 'Optional topic and grammar tags; shares existing resource access policies.';

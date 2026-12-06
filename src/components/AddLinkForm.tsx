@@ -13,6 +13,8 @@ import { LEVELS, SKILLS, detectKind, publicUrl } from "@/lib/catalog";
 import { resourcesQuery, type ResourceRow } from "@/lib/queries";
 import { cn } from "@/lib/utils";
 import { QR_BUCKET, decodeQrImage, uploadQrImage } from "@/lib/qr-upload";
+import { ResourceTagsInput } from "./ResourceTagsInput";
+import { normaliseTags } from "@/lib/resource-tags";
 
 const schema = z.object({
   title: z.string().trim().min(2, "Write a title").max(150),
@@ -20,6 +22,7 @@ const schema = z.object({
   levels: z.array(z.string()).min(1, "Choose at least one level"),
   skills: z.array(z.string()).min(1, "Choose at least one skill"),
   description: z.string().trim().max(600),
+  tags: z.array(z.string().trim().min(1)),
 });
 
 const chip = "rounded-full border border-primary/50 px-3 py-1.5 text-sm font-bold transition-colors hover:bg-accent";
@@ -37,6 +40,8 @@ export function AddLinkForm({ onAdded, resource }: { onAdded?: () => void; resou
   const [levels, setLevels] = useState<string[]>(resource?.levels ?? []);
   const [skills, setSkills] = useState<string[]>(resource?.skills ?? []);
   const [description, setDescription] = useState(resource?.description ?? "");
+  const [tags, setTags] = useState<string[]>(resource?.tags ?? []);
+  const [tagDraft, setTagDraft] = useState("");
   const [classLink, setClassLink] = useState(resource?.keep_original_link ?? false);
   const [existingQr, setExistingQr] = useState<string | null>(resource?.qr_image_url ?? null);
   const [existingQrUrl, setExistingQrUrl] = useState<string | null>(null);
@@ -112,7 +117,7 @@ export function AddLinkForm({ onAdded, resource }: { onAdded?: () => void; resou
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    const parsed = schema.safeParse({ title, url, levels, skills, description });
+    const parsed = schema.safeParse({ title, url, levels, skills, description, tags: normaliseTags([...tags, tagDraft]) });
     if (!parsed.success) {
       toast.error(parsed.error.issues[0]?.message ?? "Check the form");
       return;
@@ -124,8 +129,8 @@ export function AddLinkForm({ onAdded, resource }: { onAdded?: () => void; resou
       const keep = k === "canva" && classLink;
       const row = {
         ...parsed.data,
-        level: parsed.data.levels[0]!,
-        skill: parsed.data.skills[0]!,
+        level: parsed.data.levels[0] ?? "",
+        skill: parsed.data.skills[0] ?? "",
         kind: k,
         url: publicUrl(parsed.data.url, k, keep),
         keep_original_link: keep,
@@ -147,6 +152,8 @@ export function AddLinkForm({ onAdded, resource }: { onAdded?: () => void; resou
       setTitle("");
       setUrl("");
       setDescription("");
+      setTags([]);
+      setTagDraft("");
       setClassLink(false);
       clearQr();
       queryClient.invalidateQueries({ queryKey: resourcesQuery.queryKey });
@@ -287,6 +294,8 @@ export function AddLinkForm({ onAdded, resource }: { onAdded?: () => void; resou
           ))}
         </div>
       </div>
+
+      <ResourceTagsInput tags={tags} draft={tagDraft} onTagsChange={setTags} onDraftChange={setTagDraft} />
 
       <div className="grid gap-1.5">
         <Label htmlFor="r-desc">Description (optional)</Label>

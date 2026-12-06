@@ -159,6 +159,7 @@ export type Database = {
           qr_image_url: string | null
           skill: string
           skills: string[]
+          tags: string[]
           title: string
           url: string
         }
@@ -174,6 +175,7 @@ export type Database = {
           qr_image_url?: string | null
           skill?: string
           skills?: string[]
+          tags?: string[]
           title: string
           url: string
         }
@@ -188,6 +190,7 @@ export type Database = {
           qr_image_url?: string | null
           skill?: string
           skills?: string[]
+          tags?: string[]
           title?: string
           url?: string
         }

@@ -4,7 +4,7 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 const mocks = vi.hoisted(() => ({ from: vi.fn(), remove: vi.fn(), eq: vi.fn(), single: vi.fn(), storageFrom: vi.fn() }));
 vi.mock("@/integrations/supabase/client", () => ({ supabase: { from: mocks.from, storage: { from: mocks.storageFrom } } }));
 import { DeleteResourceButton } from "./DeleteResourceButton";
-const resource = { id: "53d1aa85-a926-44d1-b020-407eaf8c6e75", title: "Shared verb activity", description: "", url: "https://example.org/activity", kind: "other", levels: ["b1"], skills: ["reading"], created_at: "2026-11-23", qr_image_url: "test/qr.png", keep_original_link: false };
+const resource = { id: "53d1aa85-a926-44d1-b020-407eaf8c6e75", title: "Shared verb activity", description: "", url: "https://example.org/activity", kind: "other", levels: ["b1"], skills: ["reading"], tags: [], created_at: "2026-11-23", qr_image_url: "test/qr.png", keep_original_link: false };
 beforeEach(() => {
   vi.clearAllMocks();
   mocks.from.mockReturnValue({ delete: () => ({ eq: mocks.eq }) });

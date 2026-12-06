@@ -5,7 +5,7 @@ import { supabase } from "@/integrations/supabase/client";
 async function fetchResources() {
   const { data, error } = await supabase
     .from("resources")
-    .select("id, title, description, url, kind, levels, skills, created_at, qr_image_url, keep_original_link")
+    .select("id, title, description, url, kind, levels, skills, tags, created_at, qr_image_url, keep_original_link")
     .order("created_at", { ascending: false });
   if (error) throw new Error(error.message);
   return data ?? [];

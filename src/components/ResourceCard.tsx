@@ -59,6 +59,7 @@ export function ResourceCard({ resource, actions, layout = "grid", editable = fa
         </span>
         <div className="min-w-0">
           <h3 className="break-words text-base font-bold leading-snug">{resource.title}</h3>
+          {resource.tags?.length > 0 && <p className="mt-1 break-words text-xs text-muted-foreground">{resource.tags.join(" · ")}</p>}
           {resource.description && <p className="mt-1 line-clamp-1 break-words text-sm text-muted-foreground" title={resource.description}>{resource.description}</p>}
           <p className="mt-1 text-xs text-muted-foreground">{meta.label}</p>
         </div>
