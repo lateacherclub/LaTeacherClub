@@ -1,0 +1,31 @@
+{
+  "name": "Teacher's Desk",
+  "short_name": "Teacher's Desk",
+  "description": "Classroom dashboard by La Teacher Club",
+  "id": "/teachers-desk.html",
+  "start_url": "/teachers-desk.html",
+  "scope": "/teachers-desk.html",
+  "display": "standalone",
+  "background_color": "#F7EFE4",
+  "theme_color": "#5C132D",
+  "icons": [
+    {
+      "src": "/teachers-desk-icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/teachers-desk-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/teachers-desk-icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}
